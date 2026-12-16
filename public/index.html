@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Little Ledger — your baby's money plan</title>
+<meta name="claude:search" content="A free guide-first money planner for new and expecting parents. You answer a few questions to check whether your baby qualifies for the federal $1,000 child account seed, build a step-by-step baby money plan, compare 529, custodial and child accounts, and see how small monthly savings could grow. Warm, friendly app layout with tabs for plan, guides and checker.">
+<style>
+:root{--bg:#faf7f2;--card:#fff;--ink:#1d2433;--mut:#5b6474;--line:#e7e1d6;--acc:#2f7d5b;--acc2:#e8735a;--soft:#eef6f1;--warn:#fdf1e7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:var(--acc)}
+header{position:sticky;top:0;z-index:5;background:rgba(250,247,242,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.bar{max-width:880px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:10px 16px;flex-wrap:wrap}
+.logo{font-weight:800;letter-spacing:-.02em;font-size:19px;display:flex;align-items:center;gap:8px;cursor:pointer}
+.logo i{width:22px;height:22px;border-radius:7px;background:var(--acc);display:inline-block;position:relative}
+.logo i:after{content:"";position:absolute;left:6px;top:5px;width:10px;height:12px;border-left:2px solid #fff;border-bottom:2px solid #fff}
+nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+nav button{border:0;background:none;font:inherit;font-size:14px;padding:6px 10px;border-radius:999px;color:var(--mut);cursor:pointer}
+nav button.on{background:var(--ink);color:#fff}
+main{max-width:880px;margin:0 auto;padding:20px 16px 80px}
+section{display:none}section.on{display:block}
+h1{font-size:30px;line-height:1.15;letter-spacing:-.02em;margin:8px 0 10px}
+h2{font-size:21px;margin:26px 0 10px;letter-spacing:-.01em}
+h3{font-size:17px;margin:0 0 6px}
+.lede{color:var(--mut);font-size:17px;margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.q{margin:14px 0}
+.q label{display:block;font-weight:600;margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font:inherit;font-size:14px;cursor:pointer}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+select,input[type=date],input[type=number],input[type=email],input[type=text],textarea{font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;width:100%;max-width:360px}
+textarea{max-width:none;min-height:90px}
+.btn{display:inline-block;border:0;background:var(--acc);color:#fff;font:inherit;font-weight:600;padding:11px 18px;border-radius:12px;cursor:pointer}
+.btn.alt{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--mut);font-size:14px}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--acc)}
+.pill.due{background:var(--warn);color:#b4531f}
+.pill.done{background:#eee;color:#777}
+.task{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+.task:first-child{border-top:0}
+.task input{margin-top:4px;width:18px;height:18px;accent-color:var(--acc)}
+.task .tt{font-weight:600;cursor:pointer}
+.task.done .tt{text-decoration:line-through;color:var(--mut)}
+.money{font-size:26px;font-weight:800;color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.g{cursor:pointer}
+.g:hover{border-color:var(--acc)}
+ol.steps{padding-left:20px}ol.steps li{margin:6px 0}
+.watch{background:var(--warn);border-radius:12px;padding:10px 12px;font-size:15px}
+.fact{font-size:14px;color:var(--mut);border-left:3px solid var(--acc);padding-left:10px;margin:8px 0}
+.big{font-size:20px;font-weight:700}
+.ok{color:var(--acc)}.no{color:#b4531f}
+svg text{font-family:inherit}
+.result{display:none}.result.on{display:block}
+footer{max-width:880px;margin:0 auto;padding:0 16px 40px;color:var(--mut);font-size:13px}
+.hero{display:grid;gap:14px}
+.promise{background:var(--ink);color:#fff;border-radius:18px;padding:18px}
+.promise b{color:#9fe0bf}
+@media(max-width:560px){h1{font-size:25px}nav button{padding:6px 8px;font-size:13px}}
+</style>
+</head>
+<body>
+<header><div class="bar">
+<div class="logo" data-go="home"><i></i>Little Ledger</div>
+<nav id="nav">
+<button data-go="home" class="on">Plan</button>
+<button data-go="check">$1,000 check</button>
+<button data-go="guides">Guides</button>
+<button data-go="tools">Tools</button>
+<button data-go="ask">Ask</button>
+<button data-go="mine">My plan</button>
+<button data-go="about">How it works</button>
+</nav></div></header>
+
+<main>
+<!-- PLAN -->
+<section id="home" class="on">
+<div class="hero">
+<h1>Your baby's money plan, done with you. Never sold to you.</h1>
+<p class="lede">Answer a few quick questions. Get every money task from pregnancy to age 18, in order, with dates and step-by-step help. Rules are re-checked every week. No uploads, no account numbers, no products to buy.</p>
+</div>
+<div class="card" id="qcard">
+<div class="q"><label>Where are you?</label><div class="chips" data-q="stage"><button class="chip" data-v="expecting">Expecting</button><button class="chip" data-v="born">My child is here (any age under 18)</button></div></div>
+<div class="q"><label>How is your child joining the family?</label><div class="chips" data-q="join"><button class="chip" data-v="birth">Birth</button><button class="chip" data-v="adoption">Adoption</button></div></div>
+<div class="q"><label id="datelabel">Due date or birth date</label><input type="date" id="bdate"></div>
+<div class="q"><label>Your state</label><select id="state"></select></div>
+<div class="q"><label>Where does your health insurance come from?</label><div class="chips" data-q="ins"><button class="chip" data-v="employer">My or my partner's job</button><button class="chip" data-v="market">Healthcare.gov / state marketplace</button><button class="chip" data-v="medicaid">Medicaid or CHIP</button><button class="chip" data-v="none">No insurance yet</button></div></div>
+<div class="q"><label>Is your health plan a high-deductible plan with an HSA?</label><div class="chips" data-q="hdhp"><button class="chip" data-v="yes">Yes</button><button class="chip" data-v="no">No</button><button class="chip" data-v="unsure">Not sure</button></div></div>
+<div class="q"><label>How do you work?</label><div class="chips" data-q="work"><button class="chip" data-v="employer">For an employer</button><button class="chip" data-v="self">Self-employed</button><button class="chip" data-v="none">Not working now</button></div></div>
+<div class="q"><label>How do you file taxes?</label><div class="chips" data-q="filing"><button class="chip" data-v="joint">Married, together</button><button class="chip" data-v="single">Single, separated or co-parenting</button></div></div>
+<div class="q"><label>Will child care cost money?</label><div class="chips" data-q="care"><button class="chip" data-v="paid">Daycare or nanny</button><button class="chip" data-v="family">Family helps</button><button class="chip" data-v="home">A parent stays home</button></div></div>
+<div class="q"><label>Do you have term life insurance of your own (not just through work)?</label><div class="chips" data-q="life"><button class="chip" data-v="yes">Yes</button><button class="chip" data-v="work">Only through work</button><button class="chip" data-v="no">No</button></div></div>
+<div class="q"><label>Do you have a will that names a guardian?</label><div class="chips" data-q="will"><button class="chip" data-v="yes">Yes</button><button class="chip" data-v="no">No</button></div></div>
+<div class="q"><label>Do you have 3 months of expenses saved?</label><div class="chips" data-q="efund"><button class="chip" data-v="yes">Yes</button><button class="chip" data-v="some">Some</button><button class="chip" data-v="no">Not yet</button></div></div>
+<div class="q"><label>Does your child have a disability or ongoing health condition? <span class="muted">(optional)</span></label><div class="chips" data-q="disability"><button class="chip" data-v="yes">Yes</button><button class="chip" data-v="no">No</button></div></div>
+<div class="row" style="margin-top:12px"><button class="btn" id="makeplan">Make my plan</button><span class="muted" id="qmsg"></span></div>
+</div>
+<div id="plan"></div>
+</section>
+
+<!-- CHECKER -->
+<section id="check">
+<h1>Does my baby get the $1,000?</h1>
+<p class="lede">Three questions. If the answer is yes, we'll walk you through claiming it right now.</p>
+<div class="card">
+<div class="q"><label>When was (or will) your baby be born?</label><input type="date" id="cdate"></div>
+<div class="q"><label>Is your baby a US citizen?</label><div class="chips" data-q="cit" data-scope="c"><button class="chip" data-v="yes">Yes</button><button class="chip" data-v="no">No</button><button class="chip" data-v="unsure">Not sure</button></div></div>
+<div class="q"><label>Does your baby have a Social Security number?</label><div class="chips" data-q="cssn" data-scope="c"><button class="chip" data-v="yes">Yes</button><button class="chip" data-v="soon">Applied, waiting</button><button class="chip" data-v="no">No</button></div></div>
+<button class="btn" id="runcheck">Check</button>
+</div>
+<div id="cres"></div>
+</section>
+
+<!-- GUIDES -->
+<section id="guides">
+<h1>Step-by-step guides</h1>
+<p class="lede">Every money task from pregnancy to 18, in plain words. Each one says what to do, how, when, and what to watch out for, with the source and the date it was last checked.</p>
+<div class="grid" id="glist"></div>
+<div id="gview"></div>
+</section>
+
+<!-- TOOLS -->
+<section id="tools">
+<h1>Free tools</h1>
+<div class="card">
+<h3>What could saving monthly grow to by 18?</h3>
+<p class="muted">Honest ranges, not promises. Markets go down as well as up.</p>
+<div class="row"><div><label class="muted">Monthly amount ($)</label><br><input type="number" id="gm" value="50" min="0" step="5"></div>
+<div><label class="muted">Starting amount ($)</label><br><input type="number" id="g0" value="1000" min="0" step="100"></div>
+<div><label class="muted">Child's age now</label><br><input type="number" id="ga" value="0" min="0" max="17"></div></div>
+<div id="gout" style="margin-top:12px"></div>
+</div>
+<div class="card">
+<h3>Which account fits?</h3>
+<div class="q"><label>What is the money mostly for?</label><div class="chips" data-q="goal" data-scope="t"><button class="chip" data-v="school">College or school</button><button class="chip" data-v="any">Anything at adulthood</button><button class="chip" data-v="both">A bit of both</button><button class="chip" data-v="unsure">Not sure</button></div></div>
+<div class="q"><label>Born 2025 through 2028, US citizen with an SSN?</label><div class="chips" data-q="elig" data-scope="t"><button class="chip" data-v="yes">Yes</button><button class="chip" data-v="no">No</button></div></div>
+<div class="q"><label>Your state</label><select id="tstate"></select></div>
+<button class="btn" id="runchoose">Show me</button>
+<div id="tout"></div>
+</div>
+<div class="card" id="millionaire">
+<h3>Could my baby be a millionaire? The real math.</h3>
+<p class="muted">Save from birth to 18, then leave it alone. See when it could pass $1 million, and what that's worth in today's dollars.</p>
+<div class="row"><div><label class="muted">Monthly amount until 18 ($)</label><br><input type="number" id="mm" value="50" min="0" step="5"></div>
+<div><label class="muted">Starting amount ($)</label><br><input type="number" id="m0" value="1000" min="0" step="100"></div>
+<div><label class="muted">Yearly return</label><br><select id="mr" style="max-width:160px"><option value="0.04">4% (cautious)</option><option value="0.06">6% (middle)</option><option value="0.08" selected>8% (strong)</option></select></div></div>
+<div id="mout" style="margin-top:12px"></div>
+</div>
+<div class="card">
+<h3>How much would a dependent care FSA save?</h3>
+<div class="row"><div><label class="muted">Child care per year ($)</label><br><input type="number" id="fc" value="12000" step="500"></div>
+<div><label class="muted">Your federal tax bracket</label><br><select id="fb" style="max-width:160px"><option>10</option><option>12</option><option selected>22</option><option>24</option><option>32</option><option>35</option><option>37</option></select></div></div>
+<div id="fout" style="margin-top:12px"></div>
+</div>
+</section>
+
+<!-- ASK -->
+<section id="ask">
+<h1>Ask Little Ledger</h1>
+<p class="lede">Any baby money question. You'll get what to do, how and when, in plain words.</p>
+<div class="card">
+<textarea id="aq" placeholder="Example: My mom wants to give $5,000 for the baby. Where should it go?"></textarea>
+<div class="row" style="margin-top:10px"><button class="btn" id="askbtn">Ask</button><span class="muted" id="astate"></span></div>
+</div>
+<div id="aout"></div>
+<p class="muted">Education, not personal financial, tax or legal advice. For anything about your specific tax return, check with a CPA.</p>
+</section>
+
+<!-- MY PLAN -->
+<section id="mine">
+<h1>My plan</h1>
+<div id="mlist"><p class="muted">Loading…</p></div>
+<div class="card">
+<h3>Get reminders until your child is 18</h3>
+<p class="muted">We'll email you when each task comes due: tax season, birthdays, kindergarten, first job, college.</p>
+<div class="row"><input type="email" id="wem" placeholder="you@email.com"><button class="btn" id="wbtn">Remind me</button></div>
+<p class="muted" id="wmsg"></p>
+</div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+<h1>How it works</h1>
+<div class="promise"><p style="margin:0 0 6px"><b>Our promise:</b> no commissions, no products to sell you, no selling your data.</p><p style="margin:0">We make money one way: families pay once for the full Setup, and employers and CPAs pay to offer it.</p></div>
+<h2>Three steps</h2>
+<div class="grid">
+<div class="card"><h3>1. Answer 8 questions</h3><p class="muted">Tap answers. No uploads, no account numbers.</p></div>
+<div class="card"><h3>2. Get your plan</h3><p class="muted">Every task with a date, in the order that matters.</p></div>
+<div class="card"><h3>3. Do it with us</h3><p class="muted">Step-by-step guides and reminders until 18.</p></div>
+</div>
+<h2>Pricing</h2>
+<div class="grid">
+<div class="card"><span class="pill">One time</span><div class="money">$79</div><h3>First-Year Money Setup</h3><p class="muted">Full plan, every guide, the account chooser, Ask, and reminders to age 18. 30-day money-back promise.</p></div>
+<div class="card"><span class="pill">Any time</span><div class="money">$25</div><h3>Check-up</h3><p class="muted">A fresh plan at a life change: new job, second baby, a move, or a pitch to review.</p></div>
+<div class="card"><span class="pill">Gift</span><div class="money">$79</div><h3>Gift the Setup</h3><p class="muted">For grandparents and baby-shower guests. Comes with a printable card.</p></div>
+</div>
+<h2>What changed recently</h2>
+<div id="changes"></div>
+<h2>Where our facts come from</h2>
+<p class="muted">An agent re-checks every fact against its source each week and watches the IRS, Treasury, SSA, healthcare.gov and StudentAid.gov for new rules. When a rule changes, the facts, the guides and every saved plan update.</p>
+<div id="facts"></div>
+</section>
+</main>
+<footer>Little Ledger is a product of LLCreativity LLC. Education only, not personal financial, tax or legal advice. Facts last checked <span id="chk"></span>.</footer>
+
+<script src="content.js"></script>
+<script>
+let F=window.LL_FACTS,G=window.LL_GUIDES;const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
+const A={},C={},T={};
+let current=null,planId=null,db=null,uid=null;
+const evq=['visit'];let evStarted=false;
+// Standalone site (Vercel): no window.claude, so events go to /api/track and plans stay in this browser.
+const STANDALONE=!window.claude;
+function beacon(body){try{const b=JSON.stringify(body);if(navigator.sendBeacon&&navigator.sendBeacon('/api/track',new Blob([b],{type:'application/json'})))return;fetch('/api/track',{method:'POST',headers:{'Content-Type':'application/json'},body:b,keepalive:true}).catch(()=>{})}catch(e){}}
+function track(kind){if(STANDALONE){beacon({kind,page:'little-ledger',path:location.pathname,ref:document.referrer?(()=>{try{return new URL(document.referrer).hostname}catch(e){return ''}})():''});return}
+ if(!db){evq.push(kind);return}try{db.doc('events/'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)).set({kind,page:'little-ledger',ts:new Date().toISOString()}).catch(()=>{})}catch(e){}}
+
+// navigation
+function go(id){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===id));window.scrollTo(0,0);if(id==='mine')renderMine()}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);return}
+ const c=e.target.closest('.chip');if(c){const box=c.parentElement,sc=box.dataset.scope,store=sc==='c'?C:sc==='t'?T:A;box.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c));store[box.dataset.q]=c.dataset.v;if(box.dataset.q==='stage'||box.dataset.q==='join')$('datelabel').textContent=A.stage==='born'?'Birth date':(A.join==='adoption'?'Expected placement date':'Due date');return}
+ const gd=e.target.closest('[data-guide]');if(gd){openGuide(gd.dataset.guide);return}
+});
+
+// states
+['state','tstate'].forEach(id=>{$(id).innerHTML='<option value="">Choose…</option>'+window.LL_STATES.map(s=>'<option>'+s+'</option>').join('')});
+
+// plan engine
+function dayDiff(a,b){return Math.round((b-a)/864e5)}
+const STAGE=Object.fromEntries(window.LL_STAGES);
+function fv(k){const f=F[k];if(!f)return'';if(typeof f.v==='number')return(k==='ins_employer'||k==='ins_market')?f.v+' days':fmt(f.v);return f.txt}
+function fill(s){return String(s==null?'':s).replace(/\{(\w+)\}/g,(m,k)=>F[k]?fv(k):m)}
+function matches(g,a){if(!g.need)return true;return Object.entries(g.need).every(([k,v])=>Array.isArray(v)?v.includes(a[k]):a[k]===v)}
+function taxDate(birth){return new Date(birth.getFullYear()+1,1,1)}
+function buildPlan(a){
+ const birth=new Date(a.bdate+'T12:00:00'),today=new Date();today.setHours(12,0,0,0);
+ const age=dayDiff(birth,today);
+ const tasks=G.filter(g=>{
+  if(g.when===null)return false;
+  if(!matches(g,a))return false;
+  if(g.id==='trump'){const y=birth.getFullYear();if(y<2025||y>2028)return false}
+  if(typeof g.expires==='number'&&age>g.expires)return false;
+  if(a.stage==='expecting'&&g.stage==='pregnancy')return true;
+  if(a.stage!=='expecting'&&g.stage==='pregnancy')return age<=30&&matches(g,a);
+  return true}).map(g=>{
+  let due;if(g.when==='tax'){due=taxDate(birth);while(due<today&&dayDiff(due,today)>300)due=new Date(due.getFullYear()+1,1,1)}else due=new Date(birth.getTime()+g.when*864e5);
+  if(g.id==='insurance'){const d=a.ins==='market'||a.work==='self'?60:30;due=new Date(birth.getTime()+d*864e5)}
+  return {id:g.id,t:g.t,stage:g.stage,due:due.toISOString().slice(0,10),done:false}}).sort((x,y)=>x.due.localeCompare(y.due));
+ const money=[];
+ if(tasks.find(t=>t.id==='trump'))money.push(['Trump Account deposit',F.trump_seed.v]);
+ money.push(['Child Tax Credit (each year)',F.ctc.v]);
+ if(a.care==='paid'&&a.work==='employer')money.push(['Tax saved with a dependent care FSA (about, 22% bracket)',Math.round(F.dcfsa.v*0.2965)]);
+ if(a.join==='adoption')money.push(['Adoption credit (up to)',F.adoption.v]);
+ const notes=[];
+ if(F.pfl&&F.pfl.list&&a.state){if(F.pfl.list.includes(a.state))notes.push(a.state+' has a state paid family leave program. Apply before your leave starts.');else notes.push(a.state+' has no state paid family leave program right now, so leave pay depends on your employer. Federal FMLA protects your job for up to 12 weeks, unpaid.')}
+ if(a.life==='work')notes.push('Work life insurance usually ends when you leave the job. A term policy of your own keeps the family covered.');
+ if(window.LL_NO_INCOME_TAX.includes(a.state))notes.push(a.state+' has no state income tax on wages, so there is no state tax deduction for 529 deposits. Any state\'s 529 plan is open to you, so compare fees.');
+ else if(a.state)notes.push('Many states give a state tax break for saving in your own state\'s 529 plan. Check '+a.state+'\'s plan before choosing another state\'s.');
+ return {a,tasks,money,notes,created:Date.now()};
+}
+function statusOf(t){const today=new Date().toISOString().slice(0,10);if(t.done)return['done','Done'];const d=dayDiff(new Date(today),new Date(t.due));if(d<0)return['due',d<-60?'Catch up':'Overdue '+(-d)+'d'];if(d<=14)return['due','Due in '+d+'d'];return['',new Date(t.due+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})]}
+function renderPlan(p,el){
+ const total=p.money.reduce((s,m)=>s+m[1],0);
+ const open=p.tasks.filter(t=>!t.done);
+ const first=open.slice(0,3);
+ const soon=open.filter(t=>dayDiff(new Date(),new Date(t.due+'T12:00:00'))<=365);
+ const byStage=window.LL_STAGES.map(([k,lab])=>[lab,p.tasks.filter(t=>t.stage===k)]).filter(x=>x[1].length);
+ el.innerHTML=`<div class="card"><span class="pill">Your plan</span><h2 style="margin-top:8px">Money your family could miss without a plan: <span class="ok">${fmt(total)}+</span></h2>
+ <div class="muted">${p.money.map(m=>esc(m[0])+': '+fmt(m[1])).join(' · ')}</div><p class="muted" style="margin-bottom:0">${p.tasks.length} tasks from ${esc(p.a.stage==='expecting'?'now':'today')} to age 18. Rules are re-checked every week; your plan shows the latest.</p></div>
+ <div class="card"><h3>Do these first</h3>${first.map(t=>taskRow(t)).join('')||'<p class="muted">All done. Nice work.</p>'}</div>
+ ${soon.length?'<div class="card"><h3>Next 12 months</h3>'+timeline(p,soon)+'</div>':''}
+ <div class="card"><h3>Every task, by stage</h3>${byStage.map(([lab,ts])=>'<h3 style="margin-top:16px;font-size:15px;color:var(--acc)">'+esc(lab)+'</h3>'+ts.map(t=>taskRow(t)).join('')).join('')}</div>
+ ${p.notes.length?'<div class="card"><h3>For your situation</h3>'+p.notes.map(n=>'<p>'+esc(n)+'</p>').join('')+'</div>':''}
+ <div class="row"><button class="btn" id="saveplan">Save my plan</button><button class="btn alt" data-go="ask">Ask a question</button><span class="muted" id="smsg"></span></div>`;
+ el.querySelectorAll('input[data-task]').forEach(cb=>cb.addEventListener('change',()=>{p.tasks.filter(x=>x.id===cb.dataset.task).forEach(t=>t.done=cb.checked);renderPlan(p,el);if(planId)savePlan(p,true)}));
+ const sb=el.querySelector('#saveplan');if(sb)sb.onclick=()=>savePlan(p);
+}
+function taskRow(t){const [cls,lab]=statusOf(t);return `<div class="task ${t.done?'done':''}"><input type="checkbox" data-task="${t.id}" ${t.done?'checked':''} aria-label="Mark done"><div><div class="tt" data-guide="${t.id}">${esc(t.t)}</div><span class="pill ${cls}">${esc(lab)}</span></div></div>`}
+function timeline(p,list){
+ const now=Date.now(),ds=list.map(t=>new Date(t.due+'T12:00:00').getTime()),min=Math.min(now,...ds),max=Math.max(...ds,now+864e5),span=Math.max(max-min,864e5);
+ const W=820,H=40+list.length*26;let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Task timeline"><line x1="20" y1="20" x2="${W-20}" y2="20" stroke="#e7e1d6" stroke-width="2"/>`;
+ const mark=(ms,lab,col)=>{if(ms<min||ms>max)return'';const x=20+(ms-min)/span*(W-260);return `<line x1="${x}" y1="10" x2="${x}" y2="${H-6}" stroke="${col}" stroke-dasharray="4 4"/><text x="${x+4}" y="14" font-size="12" fill="${col}">${lab}</text>`};
+ s+=mark(new Date(p.a.bdate+'T12:00:00').getTime(),p.a.stage==='expecting'?'Due':'Birth','#e8735a')+mark(now,'Today','#5b6474');
+ list.forEach((t,i)=>{const x=20+(new Date(t.due+'T12:00:00').getTime()-min)/span*(W-260),y=40+i*26;s+=`<circle cx="${x}" cy="${y}" r="6" fill="${t.done?'#bbb':'#2f7d5b'}"/><text x="${x+12}" y="${y+4}" font-size="13" fill="#1d2433">${esc(t.t.length>38?t.t.slice(0,36)+'…':t.t)}</text>`});
+ return s+'</svg>'}
+$('makeplan').onclick=()=>{
+ A.bdate=$('bdate').value;A.state=$('state').value;
+ const need=['stage','join','bdate','state','ins','work','filing','care','life','will','efund'].filter(k=>!A[k]);
+ if(need.length){$('qmsg').textContent='Answer every question first ('+need.length+' left).';return}
+ if(A.stage==='born'&&dayDiff(new Date(A.bdate+'T12:00:00'),new Date())>6570){$('qmsg').textContent='Little Ledger plans for children under 18.';return}
+ $('qmsg').textContent='';current=buildPlan(A);planId=null;renderPlan(current,$('plan'));$('plan').scrollIntoView({behavior:'smooth'})};
+
+// guides
+function whenLabel(g){if(g.when==='tax')return'At tax time';if(g.when===null)return'Any time';return(STAGE[g.stage]||'')}
+function guideHTML(g){const facts=(g.facts||[]).map(k=>F[k]?`<p class="fact">${esc(F[k].txt)} <a href="${esc(F[k].src)}" target="_blank" rel="noopener">Source</a> · checked ${esc(F[k].checked||'')}</p>`:'').join('');
+ return `<div class="card" id="gv-${esc(g.id)}"><span class="pill">${esc(whenLabel(g))}</span><h2 style="margin-top:8px">${esc(fill(g.t))}</h2><p>${esc(fill(g.why))}</p><h3>How</h3><ol class="steps">${g.steps.map(s=>'<li>'+esc(fill(s))+'</li>').join('')}</ol><div class="watch"><b>Watch out:</b> ${esc(fill(g.watch))}</div>${facts}</div>`}
+function renderGuideList(){$('glist').innerHTML=window.LL_STAGES.map(([k,lab])=>{const gs=G.filter(g=>g.stage===k);if(!gs.length)return'';return `<h2 style="grid-column:1/-1;margin:14px 0 0">${esc(lab)}</h2>`+gs.map(g=>`<div class="card g" data-guide="${esc(g.id)}"><h3>${esc(fill(g.t))}</h3><p class="muted">${esc(fill(g.why).split('. ')[0])}.</p></div>`).join('')}).join('')}
+renderGuideList();
+function openGuide(id){const g=G.find(x=>x.id===id);if(!g)return;go('guides');$('gview').innerHTML=guideHTML(g);$('gview').scrollIntoView({behavior:'smooth'})}
+
+// checker
+$('runcheck').onclick=()=>{if(!evStarted){evStarted=true;track('checker_start')}const d=$('cdate').value,el=$('cres');
+ if(!d||!C.cit||!C.cssn){el.innerHTML='<div class="card"><p class="muted">Answer all three questions.</p></div>';return}
+ const y=+d.slice(0,4);const inWin=y>=2025&&y<=2028;
+ let h='';
+ if(!inWin&&y<2025){const age=new Date().getFullYear()-y;
+  h=`<div class="card"><p class="big no">Not the $1,000. It's for babies born 2025 through 2028.</p><p>Your child can still have a Trump Account (any child under 18 with an SSN), with up to $5,000 a year from family.</p>${age<=10?'<p><b>Possible $250:</b> '+esc(F.dell.txt)+' <a href="'+F.dell.src+'" target="_blank" rel="noopener">Source</a></p>':''}</div>`}
+ else if(!inWin){h='<div class="card"><p class="big no">Not under current law. The $1,000 covers births through December 31, 2028.</p></div>'}
+ else if(C.cit==='no'){h='<div class="card"><p class="big no">The $1,000 requires a US-citizen child.</p><p>The Child Tax Credit may still apply if your child has an SSN. See the guide.</p><button class="btn alt" data-guide="ctc">Child Tax Credit guide</button></div>'}
+ else{const ready=C.cssn==='yes';
+  h=`<div class="card"><p class="big ok">${C.cit==='unsure'?'Likely yes, if your baby is a US citizen.':'Yes. Your baby qualifies for the $1,000.'}</p><p>${esc(F.trump_seed.txt)}</p>
+  ${ready?'<p><b>You can claim it now.</b> Your baby\'s account is likely already open: claim it in the app, then elect the $1,000.</p>':'<p><b>First step:</b> '+(C.cssn==='soon'?'wait for the Social Security card (usually 2 to 4 weeks), then claim.':'get your baby a Social Security number. See the SSN guide.')+'</p>'}
+  ${guideHTML(G.find(g=>g.id==='trump'))}
+  <a class="btn" href="https://www.irs.gov/TrumpAccounts" target="_blank" rel="noopener">Open the IRS Trump Accounts page</a>
+  ${ready?'':' <button class="btn alt" data-guide="ssn">SSN guide</button>'}</div>`}
+ el.innerHTML=h};
+
+// growth
+function growth(){const m=+$('gm').value||0,p0=+$('g0').value||0,age=Math.min(17,Math.max(0,+$('ga').value||0)),n=(18-age)*12;
+ const fv=r=>{const i=r/12;let v=p0;for(let k=0;k<n;k++)v=v*(1+i)+m;return v};
+ const put=p0+m*n;
+ $('gout').innerHTML=`<div class="grid"><div><div class="muted">You put in</div><div class="big">${fmt(put)}</div></div><div><div class="muted">If markets average 4% a year</div><div class="big">${fmt(fv(.04))}</div></div><div><div class="muted">If 6%</div><div class="big">${fmt(fv(.06))}</div></div><div><div class="muted">If 8%</div><div class="big ok">${fmt(fv(.08))}</div></div></div><p class="muted">Illustration only. Real returns vary year to year and can be negative.</p>`}
+['gm','g0','ga'].forEach(id=>$(id).addEventListener('input',growth));growth();
+
+// chooser
+$('runchoose').onclick=()=>{const st=$('tstate').value,out=$('tout');if(!T.goal||!T.elig){out.innerHTML='<p class="muted">Answer both questions.</p>';return}
+ const pick=[];
+ if(T.elig==='yes')pick.push(['Trump Account','Claim the free $1,000 here first. Money stays in US index funds until 18, then follows IRA rules.']);
+ if(T.goal==='school'||T.goal==='both'||T.goal==='unsure')pick.push(['529 plan','Grows tax-free for school costs. Best home for college money and grandparent gifts.']);
+ if(T.goal==='any')pick.push(['Custodial account (UTMA/UGMA)','Flexible, but it becomes your child\'s money at 18 or 21 and counts more on college aid forms.']);
+ if(T.goal==='any'&&T.elig==='yes')pick.push(['Why both?','The Trump Account holds the $1,000 seed. The custodial account holds money you may want them to use before retirement age.']);
+ const stn=st?(window.LL_NO_INCOME_TAX.includes(st)?st+' has no state income tax on wages, so pick a 529 on fees, from any state.':'Check '+st+'\'s own 529 first; many states give a tax break for it.'):'';
+ out.innerHTML='<div style="margin-top:12px">'+pick.map(p=>`<div class="card" style="margin:8px 0"><h3>${esc(p[0])}</h3><p class="muted" style="margin:0">${esc(p[1])}</p></div>`).join('')+(stn?'<p class="muted">'+esc(stn)+'</p>':'')+'<button class="btn alt" data-guide="chooser">Read the full guide</button></div>'};
+
+// millionaire
+function millionaire(){const m=+$('mm').value||0,p0=+$('m0').value||0,r=+$('mr').value,inf=0.03;
+ let v=p0;for(let k=0;k<216;k++)v=v*(1+r/12)+m;const at18=v;
+ let age=18,w=at18;while(w<1e6&&age<100){w*=1+r;age++}
+ const at65=at18*Math.pow(1+r,47),real65=at65/Math.pow(1+inf,65);
+ const hit=w>=1e6&&age<100;
+ $('mout').innerHTML=`<div class="grid"><div><div class="muted">At 18</div><div class="big">${fmt(at18)}</div></div><div><div class="muted">At 65, left alone</div><div class="big ok">${fmt(at65)}</div></div><div><div class="muted">At 65, in today's dollars</div><div class="big">${fmt(real65)}</div></div><div><div class="muted">Passes $1 million</div><div class="big">${hit?'at age '+age:'not by 100'}</div></div></div>
+ <p class="muted">You put in ${fmt(p0+m*216)} in total. "Today's dollars" assumes 3% yearly inflation. Illustration only: real returns change every year and can be negative, and taxes or withdrawals lower the result. A Trump Account follows IRA rules after 18.</p>`}
+['mm','m0','mr'].forEach(id=>$(id).addEventListener('input',millionaire));millionaire();
+
+// FSA
+function fsa(){const c=+$('fc').value||0,b=+$('fb').value/100,amt=Math.min(c,F.dcfsa.v),save=amt*(b+.0765);
+ $('fout').innerHTML=`<div class="big ok">About ${fmt(save)} a year saved</div><p class="muted">Putting ${fmt(amt)} through the FSA at a ${Math.round(b*100)}% federal bracket plus 7.65% payroll tax. State tax savings come on top in most states. The ${fmt(F.dcfsa.v)} limit is per household.</p>`}
+['fc','fb'].forEach(id=>$(id).addEventListener('input',fsa));fsa();
+
+// facts and what changed
+let changes=[];
+function latestChecked(){return Object.values(F).map(f=>f.checked||'').sort().pop()||''}
+function renderFacts(){
+ $('facts').innerHTML=Object.entries(F).map(([k,f])=>`<p class="fact">${esc(f.txt)} <a href="${esc(f.src)}" target="_blank" rel="noopener">Source</a> · checked ${esc(f.checked||'')}</p>`).join('');
+ $('chk').textContent=latestChecked();
+ $('changes').innerHTML=changes.length?changes.slice(0,12).map(c=>`<p class="fact"><b>${esc(c.date||'')}</b> ${esc(c.summary||'')}${c.src&&/^https:\/\//.test(c.src)?' <a href="'+esc(c.src)+'" target="_blank" rel="noopener">Source</a>':''}</p>`).join(''):'<p class="muted">No rule changes since the last check.</p>'}
+renderFacts();
+
+// ask
+let askCtl=null;
+$('askbtn').onclick=async()=>{const q=$('aq').value.trim();if(!q){return}
+ const sample=window.claude?await window.claude.use('sample').catch(()=>null):null;
+ if(!sample){$('astate').textContent=STANDALONE?'Ask is not switched on for this site yet. Every answer it would give is in Guides and in your plan.':'Ask works when Little Ledger is opened from its page on claude.ai.';return}
+ if(askCtl)askCtl.abort();askCtl=new AbortController();$('askbtn').disabled=true;$('astate').textContent='Thinking…';$('aout').innerHTML='';
+ const facts=Object.values(F).map(f=>'- '+f.txt).join('\n');
+ const guides=G.map(g=>'- '+g.id+': '+fill(g.t)).join('\n');
+ const ctx=current?'Their situation: state '+(current.a.state||'unknown')+', '+current.a.stage+', date '+current.a.bdate+', joining by '+current.a.join+', insurance '+current.a.ins+', work '+current.a.work+', files taxes '+current.a.filing+', child care '+current.a.care+'.':'';
+ const prompt=`You are Little Ledger, a plain-spoken guide for parents on money tasks from pregnancy until the child turns 18. You never sell or name specific funds, stocks, insurers or companies. You give education, not personalized investment, tax or legal advice. Use ONLY these checked facts for numbers and rules:\n${facts}\nGuides available:\n${guides}\n${ctx}\nIf the question needs their specific tax return or a legal document reviewed, say to check with a CPA or attorney. If you don't know, say so.\nQuestion: ${q}\nReply as JSON: {"answer": "2-3 short sentences", "steps": ["short step", ...up to 5], "when": "when to do it", "watch_out": "one caution", "guide_ids": ["ids from the list above that help"]}`;
+ try{let r;try{r=await sample.json(prompt,{signal:askCtl.signal,modelTier:'default'})}catch(err){if(err&&err.name==='AbortError')throw err;const t=await sample(prompt,{signal:askCtl.signal,modelTier:'default'});const m=/\{[\s\S]*\}/.exec(t.text||'');r=m?JSON.parse(m[0]):{answer:t.text||''}}
+  const ids=(r.guide_ids||[]).filter(id=>G.find(g=>g.id===id));
+  $('aout').innerHTML=`<div class="card"><p class="big">${esc(r.answer)}</p>${(r.steps||[]).length?'<h3>How</h3><ol class="steps">'+r.steps.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol>':''}${r.when?'<p><b>When:</b> '+esc(r.when)+'</p>':''}${r.watch_out?'<div class="watch"><b>Watch out:</b> '+esc(r.watch_out)+'</div>':''}${ids.length?'<p style="margin-top:12px">'+ids.map(id=>`<button class="btn alt" data-guide="${id}">${esc(fill(G.find(g=>g.id===id).t))}</button>`).join(' ')+'</p>':''}</div>`;
+  $('astate').textContent=''}
+ catch(err){if(err&&err.name==='AbortError')return;$('astate').textContent='Something went wrong. Try again.'}
+ finally{$('askbtn').disabled=false}};
+
+// saving
+const LKEY='ll_plans';
+function localPlans(){try{const v=JSON.parse(localStorage.getItem(LKEY)||'[]');return Array.isArray(v)?v.filter(x=>x&&x.id&&x.p&&x.p.a&&Array.isArray(x.p.tasks)):[]}catch(e){return []}}
+function writeLocal(list){try{localStorage.setItem(LKEY,JSON.stringify(list));return true}catch(e){return false}}
+function loadLocal(){saved=localPlans().sort((a,b)=>(b.p.updated||0)-(a.p.updated||0)).map(x=>({id:x.id,exists:true,data:()=>x.p}))}
+async function savePlan(p,quiet){if(STANDALONE){const list=localPlans();const id=planId||('p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));const doc={a:p.a,tasks:p.tasks,money:p.money,notes:p.notes,created:p.created,updated:Date.now()};const i=list.findIndex(x=>x.id===id);if(i>=0)list[i]={id,p:doc};else list.push({id,p:doc});
+  if(writeLocal(list)){const first=!planId;planId=id;loadLocal();renderMine();if(first&&!quiet)track('plan_saved');if(!quiet)$('smsg').textContent='Saved in this browser. Find it under My plan.'}else if(!quiet)$('smsg').textContent='This browser would not let us save. Try a normal (not private) window.';return}
+ if(!db||!uid){if(!quiet)$('smsg').textContent='Saving needs you signed in on claude.ai.';return}
+ try{const col=db.collection('data/users/'+uid);const ref=planId?col.doc(planId):col.doc();await ref.set({a:p.a,tasks:p.tasks,money:p.money,notes:p.notes,created:p.created,updated:Date.now()});planId=ref.id;if(!quiet)$('smsg').textContent='Saved. Find it under My plan.'}catch(e){if(!quiet)$('smsg').textContent='Could not save. Try again.'}}
+let saved=[],booted=false;
+function renderMine(){const el=$('mlist');if(!booted){el.innerHTML='<p class="muted">Loading…</p>';return}
+ if(!STANDALONE&&(!db||!uid)){el.innerHTML='<div class="card"><p class="muted">Sign in on claude.ai to keep your plan and tick tasks off over time.</p></div>';return}
+ if(!saved.length){el.innerHTML='<div class="card"><p class="muted">No saved plan yet.</p><button class="btn" data-go="home">Make my plan</button></div>';return}
+ el.innerHTML=saved.map(d=>{const p=d.data(),done=p.tasks.filter(t=>t.done).length;return `<div class="card"><h3>${esc(p.a.stage==='born'?'Born':'Due')} ${esc(p.a.bdate)} · ${esc(p.a.state||'')}</h3><p class="muted">${done} of ${p.tasks.length} tasks done</p><div class="row"><button class="btn" data-open="${d.id}">Open</button><button class="btn alt" data-del="${d.id}">Delete</button></div></div>`}).join('')}
+document.addEventListener('click',async e=>{const o=e.target.closest('[data-open]');if(o){const d=saved.find(x=>x.id===o.dataset.open);if(d){const saved1=d.data();const done=new Set((saved1.tasks||[]).filter(t=>t.done).map(t=>t.id));current=buildPlan(saved1.a);current.tasks.forEach(t=>{if(done.has(t.id))t.done=true});current.created=saved1.created||Date.now();planId=d.id;go('home');renderPlan(current,$('plan'));$('plan').scrollIntoView()}return}
+ const x=e.target.closest('[data-del]');if(x){if(x.dataset.sure!=='1'){x.dataset.sure='1';x.textContent='Press again to delete';return}if(STANDALONE){writeLocal(localPlans().filter(p=>p.id!==x.dataset.del));if(planId===x.dataset.del)planId=null;loadLocal();renderMine();return}
+ try{await db.collection('data/users/'+uid).doc(x.dataset.del).delete();if(planId===x.dataset.del)planId=null}catch(err){x.textContent='Could not delete'}}});
+$('wbtn').onclick=async()=>{const em=$('wem').value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){$('wmsg').textContent='Enter a valid email.';return}
+ if(STANDALONE){$('wbtn').disabled=true;$('wmsg').textContent='Saving…';
+  try{const r=await fetch('/api/track',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'reminder_signup',page:'little-ledger',email:em.slice(0,200),bdate:current?current.a.bdate:null,state:current?current.a.state:null})});const j=await r.json().catch(()=>({}));
+   $('wmsg').textContent=j.stored?'Done. Reminders will go to '+em+'.':'Reminders are not switched on for this site yet, so nothing was saved. Your plan has every date in it.'}
+  catch(e){$('wmsg').textContent='Could not save. Try again.'}finally{$('wbtn').disabled=false}return}
+ if(!db||!uid){$('wmsg').textContent='Reminders need you signed in on claude.ai.';return}
+ try{await db.doc('reminders/'+uid).set({email:em.slice(0,200),bdate:current?current.a.bdate:null,state:current?current.a.state:null,at:Date.now()});$('wmsg').textContent='Done. Reminders will go to '+em+'.'}catch(e){$('wmsg').textContent='Could not save. Try again.'}};
+
+function refreshAll(){renderFacts();renderGuideList();if(current){const done=new Set(current.tasks.filter(t=>t.done).map(t=>t.id));const np=buildPlan(current.a);np.tasks.forEach(t=>{if(done.has(t.id))t.done=true});np.created=current.created;current=np;renderPlan(current,$('plan'))}fsa();growth()}
+(async()=>{try{const user=window.claude?await window.claude.use('user'):null;uid=user?await user.id():null}catch(e){uid=null}
+ try{db=window.claude?await window.claude.use('db'):null}catch(e){db=null}
+ if(db||STANDALONE){evq.splice(0).forEach(track)}
+ if(db){try{
+  db.collection('facts').onSnapshot(s=>{const live={};s.docs.forEach(d=>{const x=d.data();if(x&&x.txt&&typeof x.txt==='string'&&(!x.src||/^https:\/\//.test(x.src)))live[d.id]=x});if(Object.keys(live).length){F=Object.assign({},window.LL_FACTS,live);refreshAll()}},()=>{});
+  db.collection('guides').onSnapshot(s=>{const live=s.docs.map(d=>Object.assign({id:d.id},d.data())).filter(g=>g&&g.t&&Array.isArray(g.steps)&&g.stage);if(live.length){const byId=Object.fromEntries(window.LL_GUIDES.map(g=>[g.id,g]));live.forEach(g=>{if(g.retired)delete byId[g.id];else byId[g.id]=Object.assign({},byId[g.id]||{},g)});G=Object.values(byId);refreshAll()}},()=>{});
+  db.collection('changes').orderBy('date','desc').limit(20).onSnapshot(s=>{changes=s.docs.map(d=>d.data());renderFacts()},()=>{})}catch(e){}}
+ if(db&&uid){const timer=setTimeout(()=>{booted=true;renderMine()},4000);
+  db.collection('data/users/'+uid).onSnapshot(s=>{clearTimeout(timer);booted=true;saved=s.docs.filter(d=>d.exists).sort((a,b)=>(b.data().updated||0)-(a.data().updated||0));renderMine()},()=>{clearTimeout(timer);booted=true;db=null;renderMine()})}
+ else{if(STANDALONE)loadLocal();booted=true;renderMine()}})();
+</script>
+</body>
+</html>

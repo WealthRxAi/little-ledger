@@ -1,0 +1,12 @@
+{
+  "name": "little-ledger",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Little Ledger: a free money plan for new and expecting parents, with a visit and checker-start counter.",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
