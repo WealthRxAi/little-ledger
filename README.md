@@ -19,6 +19,17 @@ In Vercel: **Add New → Project → Import `WealthRxAi/little-ledger`**, leave 
 
 Then set the project's domain name under **Settings → Domains** (for example `littleledger.vercel.app`).
 
+## Or put it online with GitHub Pages (no Vercel)
+
+`.github/workflows/pages.yml` publishes `public/` to GitHub Pages on every push to the default branch. GitHub only serves Pages from a **public** repo on the free plan, and this repo is private, so it needs two settings first (Salman, about a minute):
+
+1. **Settings → General → Danger zone → Change visibility → Public.** Nothing secret is in this repo (no keys; `supabase/schema.sql` is an unapplied optional file).
+2. **Settings → Pages → Build and deployment → Source: GitHub Actions.**
+
+Then **Actions → Publish Little Ledger to GitHub Pages → Run workflow** (or merge any change under `public/`). The address is `https://wealthrxai.github.io/little-ledger/`; a custom domain can be set on the same Pages screen.
+
+On Pages there is no `/api/track`, so visits and checker starts are not counted and the reminder form tells visitors nothing was saved. The checker, the dated plan, guides, calculators and saved plans (in the visitor's own browser) all work. For counts, use the Vercel deploy above.
+
 ## Reading the counts
 
 **Without a database (default):** Vercel → the project → **Logs**, filter `ll_track`. Each line has `kind` and `bot`. Hobby keeps runtime logs for a short time only (about an hour), so for counts over days use the optional database below.
