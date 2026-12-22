@@ -1,0 +1,25 @@
+require(require('path').join(__dirname,'..','public','calc.js')); const C=globalThis.LLCalc; let fails=0;
+const eq=(name,got,want,tol=0.01)=>{const ok=Math.abs(got-want)<=tol; if(!ok)fails++; console.log((ok?'ok  ':'FAIL')+' '+name+' got '+got+' want '+want)};
+eq('tax mfj 100k taxable',C.fedTax(100000,'mfj'),11504);
+eq('tax single 50,400',C.fedTax(50400,'single'),5800);
+eq('tax hoh 67,450',C.fedTax(67450,'hoh'),7740);
+eq('tax mfj 211,400',C.fedTax(211400,'mfj'),35932);
+eq('taxOnAgi mfj 132,200',C.taxOnAgi(132200,'mfj'),11504);
+[[15000,'single',.5],[15001,'single',.49],[43000,'single',.36],[43001,'single',.35],[75000,'single',.35],[75001,'single',.34],[103000,'single',.21],[103001,'single',.20],[150000,'mfj',.35],[150001,'mfj',.34],[206000,'mfj',.21],[206001,'mfj',.20],[300000,'mfj',.2]].forEach(([a,s,w])=>eq('cdcc rate '+s+' '+a,C.cdccRate(a,s),w,1e-9));
+let r=C.childTaxCredit({status:'mfj',agi:132200,kids:1}); eq('ctc mfj 132k total',r.total,2200); eq('ctc refund',r.refund,0);
+r=C.childTaxCredit({status:'hoh',agi:30000,earned:30000,kids:1}); eq('ctc hoh 30k nonref',r.nonref,585); eq('ctc hoh 30k refund',r.refund,1615); eq('ctc hoh 30k total',r.total,2200);
+r=C.childTaxCredit({status:'hoh',agi:12000,earned:12000,kids:1}); eq('ctc hoh 12k refund',r.refund,1425); eq('ctc hoh 12k lost',r.lost,775);
+r=C.childTaxCredit({status:'mfj',agi:410500,kids:1}); eq('ctc phaseout allowed',r.allowed,1650);
+r=C.childTaxCredit({status:'single',agi:40000,earned:40000,kids:2}); // tax on 23,900: 1240+ .12*11500=2620
+eq('ctc single 40k 2 kids tax',r.tax,2620); eq('ctc single 40k nonref',r.nonref,2620); eq('ctc single 40k refund',r.refund,1780); 
+let c=C.childCare({status:'mfj',agi:132200,cost:12000,kids:1,fsa:true}); eq('care credit only',c.credit.save,1050); eq('care fsa',c.fsa.save,1473.75); console.log('best',c.best.label);
+c=C.childCare({status:'hoh',agi:30000,cost:8000,kids:1,fsa:true}); eq('care low credit capped',c.credit.save,585); eq('care low fsa',c.fsa.save,1158.75);
+c=C.childCare({status:'mfj',agi:60000,cost:5000,kids:2,fsa:false}); eq('care mfj 60k 2 kids credit',c.credit.save,Math.min(5000*.35,C.taxOnAgi(60000,'mfj')));
+let l=C.lifeInsurance({income:80000,years:18,debts:250000,college:50000,kids:1,savings:20000,existing:160000}); eq('life need',l.need,1467000); eq('life gap',l.gap,1287000); eq('life rounded',l.rounded,1300000); eq('life term',l.term,20);
+let e=C.emergencyFund({monthly:5000,savings:4000,monthlySave:500}); eq('ef t3',e.t3,15000); eq('ef to3',e.to3,22); eq('ef to6',e.to6,52);
+let b=C.leaveBudget({weeks:12,bills:4000,baby:600,takeHome:6000,leaveIncome:3000,savings:5000}); eq('leave months',b.months,12*12/52); eq('leave gap',b.gap,1600*12*12/52); eq('after',b.after,1400);
+let g=C.savingsGoal({target:100000,age:0,rate:.06,start:1000}); eq('goal monthly',g.monthly,250.6,0.5);
+let fvv=C.fv(1000,50,.08,216); console.log('fv 1000+50/mo 8% 18y',Math.round(fvv));
+let p=C.planCompare([{name:'A',premium:250,deductible:3000,oop:8000},{name:'B',premium:400,deductible:1000,oop:4000}]); eq('plan A typical',p.plans[0].typical,6000); eq('plan B typical',p.plans[1].typical,5800); console.log('best plan',p.best.name);
+console.log(fails?fails+' FAILED':'ALL PASSED');
+if(fails)process.exitCode=1;
