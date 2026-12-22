@@ -31,3 +31,7 @@ revoke all on public.ll_events, public.ll_reminders from anon, authenticated;
 -- Daily counts, people only:
 -- select date_trunc('day', created_at) as day, kind, count(*)
 -- from public.ll_events where not bot group by 1, 2 order by 1 desc, 2;
+
+-- Dec 2026 (applied to the WealthRx project): ll_leads (public insert-only sign-ups),
+-- ll_codes (2,000 Setup codes, agents only), ll_orders, and ll_take_codes(order, email, n).
+-- Agents read and write with the service role through the Supabase connector.

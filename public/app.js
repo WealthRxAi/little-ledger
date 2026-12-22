@@ -9,7 +9,7 @@ const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){retu
 const PREVIEW=3;
 
 // navigation (hash based, so the back button works)
-const PAGES=['home','plan','check','guides','numbers','unlock','about'];
+const PAGES=['home','plan','check','guides','numbers','unlock','groups','about'];
 function go(id,push){if(!PAGES.includes(id))id='home';document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('on',s.id===id));document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===id));const nb=document.querySelector('#nav button[data-go="'+id+'"]');try{nb&&nb.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}window.scrollTo(0,0);if(push!==false&&location.hash!=='#'+id)history.pushState(null,'','#'+id)}
 function route(){const h=(location.hash||'#home').slice(1).split('?')[0];if(h==='thanks'){$('thanks').style.display='';go('unlock',false)}else go(h,false)}
 window.addEventListener('popstate',route);window.addEventListener('hashchange',route);
@@ -50,7 +50,7 @@ function buildPlan(a){
 }
 function statusOf(t){const today=new Date().toISOString().slice(0,10);if(t.done)return['done','Done'];const d=dayDiff(new Date(today),new Date(t.due));if(d<0)return['due',d<-60?'Catch up':'Overdue '+(-d)+'d'];if(d<=14)return['due','Due in '+d+'d'];return['',new Date(t.due+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})]}
 function taskRow(t){const [cls,lab]=statusOf(t);return `<div class="task ${t.done?'done':''}"><input type="checkbox" data-task="${esc(t.id)}" ${t.done?'checked':''} aria-label="Mark done"><div><div class="tt" data-guide="${esc(t.id)}">${esc(t.t)}</div><span class="pill ${cls}">${esc(lab)}</span></div></div>`}
-function previewIds(){const ids=new Set(['trump','ssn']);if(current)current.tasks.filter(t=>!t.done).slice(0,PREVIEW).forEach(t=>ids.add(t.id));return ids}
+function previewIds(){const ids=new Set(['insurance','ssn','trump']);if(current)current.tasks.filter(t=>!t.done).slice(0,PREVIEW).forEach(t=>ids.add(t.id));return ids}
 function renderPlan(p,el){
  const total=p.money.reduce((s,m)=>s+m[1],0),open=p.tasks.filter(t=>!t.done);
  const head=`<div class="card"><span class="pill">Your plan</span><h2 style="margin-top:8px">Money worth claiming in your first year: <span class="ok">${fmt(total)}+</span></h2><div class="muted">${p.money.map(m=>esc(m[0])+': '+fmt(m[1])).join(' · ')}</div><p class="muted" style="margin-bottom:0">${p.tasks.length} tasks from ${p.a.stage==='expecting'?'now':'today'} to age 18. Saved on this device.</p></div>`;
@@ -59,7 +59,9 @@ function renderPlan(p,el){
   el.innerHTML=head+`<div class="card"><h3>Do these first</h3>${first.map(taskRow).join('')}</div>
   <div class="card lockcard"><h3>${rest.length} more dated tasks in your plan</h3><div class="lockrow">${rest.slice(0,4).map(t=>'<div class="task"><input type="checkbox" disabled><div><div class="tt">'+esc(t.t)+'</div></div></div>').join('')}</div>
   <p class="muted">Unlock every task to age 18 with step-by-step guides, a calendar file with every deadline, your family's own numbers and the printable binder.</p><button class="btn coral" data-go="unlock">Unlock for $79</button></div>
+  <div class="card" id="planmail"></div>
   <div class="row"><button class="btn alt" id="editplan">Change my answers</button></div>`;
+  leadForm($('planmail'),'steps');
  }else{
   const soon=open.filter(t=>dayDiff(new Date(),new Date(t.due+'T12:00:00'))<=365);
   const byStage=window.LL_STAGES.map(([k,lab])=>[lab,p.tasks.filter(t=>t.stage===k)]).filter(x=>x[1].length);
@@ -125,7 +127,7 @@ $('runcheck').onclick=()=>{const d=$('cdate').value,el=$('cres');
   ${ready?'<p><b>You can claim it now.</b> Your baby\'s account is likely already open: claim it, then elect the $1,000.</p>':'<p><b>First step:</b> '+(C.cssn==='soon'?'wait for the Social Security card (usually 2 to 4 weeks), then claim.':'get your baby a Social Security number.')+'</p>'}
   ${guideHTML(G.find(g=>g.id==='trump'))}<a class="btn" href="https://www.irs.gov/TrumpAccounts" target="_blank" rel="noopener">Open the IRS Trump Accounts page</a> ${ready?'':'<button class="btn alt" data-guide="ssn">SSN guide</button>'}</div>
   <div class="card"><h3>What else is on your list?</h3><p class="muted">Most new parents have 25+ money tasks with deadlines in the first years. See yours in 2 minutes.</p><button class="btn coral" data-go="plan">Start my plan</button></div>`}
- el.innerHTML=h};
+ el.innerHTML=h+'<div class="card" id="checkmail"></div>';leadForm($('checkmail'),'steps')};
 
 // numbers
 const v=id=>{const e=$(id);return e?(e.type==='number'?(+e.value||0):e.value):0};
@@ -203,9 +205,42 @@ const norm=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 async function checkCode(c){const n=norm(c);if(n.length!==14||n.slice(0,2)!=='LL')return false;try{return window.LL_CODE_HASHES.has(await sha(n))}catch(e){return false}}
 function applyUnlock(){$('unlockBuy').style.display=isUnlocked?'none':'';$('codecard').style.display=isUnlocked?'none':'';$('unlocked').style.display=isUnlocked?'':'none';$('mycode').textContent=store.get('ll_code')||'';
  $('numLocked').style.display=isUnlocked?'none':'';$('numOpen').style.display=isUnlocked?'':'none';$('navunlock').style.display=isUnlocked?'none':'';
- if(isUnlocked)runNumbers();if(current)renderPlan(current,$('planout'));renderGuideList()}
+ if(isUnlocked)runNumbers();if(current)renderPlan(current,$('planout'));renderGuideList();markSteps()}
 $('unlockbtn').onclick=async()=>{const c=$('code').value.trim();$('codemsg').textContent='Checking…';if(await checkCode(c)){store.set('ll_code',c.toUpperCase());isUnlocked=true;$('codemsg').textContent='';applyUnlock();window.scrollTo(0,0)}else $('codemsg').textContent='That code doesn\'t match. Type it as shown in your email, like LL-ABCD-EFGH-JKLM.'};
 $('code').addEventListener('keydown',e=>{if(e.key==='Enter')$('unlockbtn').click()});
+
+
+// sign-ups (Supabase: the public key can only add rows, never read them)
+const SB_URL='https://rvlipquyxkehiqhgptai.supabase.co/rest/v1/ll_leads',SB_KEY='sb_publishable_QBh_5Ky7gme_YFmQUdRAFg_c7e-QGwV';
+const EMAIL_RE=/^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+function classRef(){const c=store.get('ll_class');return c&&c.code&&(Date.now()-c.at<90*864e5)?c.code:null}
+(function(){try{const m=/[?&]class=([A-Za-z0-9-]{4,24})/.exec(location.search);if(m)store.set('ll_class',{code:m[1].toUpperCase(),at:Date.now()})}catch(e){}})();
+function withRef(a){const c=classRef();if(!a||!c)return;const u=new URL(a.href);u.searchParams.set('client_reference_id',c);a.href=u.toString()}
+const FORMS={
+ steps:{title:'Get the 7 Steps by email',sub:'One step a week for 7 weeks, with the deadline and how-to for each. Unsubscribe anytime.',btn:'Send me the steps',fields:'bdate',consent:'Email me the 7 Little Ledger Steps and deadline reminders. I can unsubscribe anytime.',done:'Check your inbox: Step 1 is on its way.'},
+ coordinator:{title:'',sub:'',btn:'Apply to lead a class',fields:'name,org,role,size',consent:'Email me my class link, my Setup code and class updates.',done:'Thanks! We\'ll email your class link and your Setup code, usually within an hour.'},
+ employer:{title:'',sub:'',btn:'Tell us about your team',fields:'name,org,size,note',consent:'Email me about Little Ledger for my team.',done:'Thanks! We\'ll email you within a day with options for your team.'}};
+function leadForm(el,kind){if(!el)return;const f=FORMS[kind],id='lf_'+kind+'_'+Math.random().toString(36).slice(2,7),has=k=>f.fields.split(',').includes(k);
+ if(store.get('ll_lead_'+kind)){el.innerHTML='<p class="ok" style="margin:0"><b>'+esc(f.done)+'</b></p>';return}
+ el.innerHTML=`<form class="lead" id="${id}" novalidate>${f.title?'<h3 style="margin-top:0">'+esc(f.title)+'</h3><p class="muted">'+esc(f.sub)+'</p>':''}
+ ${has('name')?'<div class="two"><div><label>Your name</label><input name="name" autocomplete="name" maxlength="120"></div><div><label>Email</label><input name="email" type="email" autocomplete="email" maxlength="254" required></div></div>':'<label>Email</label><input name="email" type="email" autocomplete="email" maxlength="254" required>'}
+ ${has('bdate')?'<label>Due date or birth date (optional, for your deadlines)</label><input name="bdate" type="date">':''}
+ ${has('org')?'<label>'+(kind==='employer'?'Company':'Class, group, church or practice')+'</label><input name="org" maxlength="160">':''}
+ ${has('role')?'<label>You are a</label><select name="role"><option value="">Choose…</option><option>Childbirth educator</option><option>Doula</option><option>Hospital or clinic parent educator</option><option>Moms\' or parents\' group leader</option><option>Church or ministry leader</option><option>Lactation consultant</option><option>Other</option></select>':''}
+ ${has('size')?'<label>'+(kind==='employer'?'Team size':'Families per class or month')+'</label><select name="size"><option value="">Choose…</option>'+(kind==='employer'?['1-49','50-199','200-999','1,000+']:['Under 10','10-25','26-50','50+']).map(x=>'<option>'+x+'</option>').join('')+'</select>':''}
+ ${has('note')?'<label>Anything we should know? (optional)</label><textarea name="note" rows="3" maxlength="600"></textarea>':''}
+ <label class="cb"><input type="checkbox" name="consent"> <span>${esc(f.consent)} <a href="privacy.html">Privacy</a></span></label>
+ <button class="btn" type="submit">${esc(f.btn)}</button> <span class="muted" data-msg></span></form>`;
+ const form=$(id);form.addEventListener('submit',async e=>{e.preventDefault();const fd=new FormData(form),msg=form.querySelector('[data-msg]'),email=String(fd.get('email')||'').trim();
+  if(!EMAIL_RE.test(email)){msg.textContent='Enter a valid email.';return}
+  if(!fd.get('consent')){msg.textContent='Tick the box so we can email you.';return}
+  const row={kind,email,consent:true,ref:classRef()};['name','org','role','size','note','bdate'].forEach(k=>{const v=String(fd.get(k)||'').trim();if(v)row[k]=v});
+  if(!row.bdate&&kind==='steps'&&current)row.bdate=current.a.bdate;if(current&&kind==='steps')row.state=current.a.state;
+  const b=form.querySelector('button');b.disabled=true;msg.textContent='Sending…';
+  try{const r=await fetch(SB_URL,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(row)});
+   if(!r.ok)throw new Error(r.status);store.set('ll_lead_'+kind,{at:Date.now()});leadForm(el,kind)}
+  catch(err){b.disabled=false;msg.textContent='That didn\'t go through. Check your connection and try again.'}})}
+function markSteps(){document.querySelectorAll('.llsteps li').forEach(li=>li.classList.toggle('lock',!canRead(li.dataset.guide)))}
 
 // facts
 function renderFacts(){$('facts').innerHTML=Object.values(F).map(f=>`<p class="fact">${esc(f.txt)}${/^https:\/\//.test(f.src||'')?' <a href="'+esc(f.src)+'" target="_blank" rel="noopener">Source</a>':''} · checked ${esc(f.checked||'')}</p>`).join('');
@@ -229,6 +264,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventLis
  loadInputs();prefillNumbers();
  const code=store.get('ll_code');isUnlocked=!!(code&&await checkCode(code));
  applyUnlock();
+ withRef($('buy'));withRef($('buypack'));leadForm($('stepsmail'),'steps');leadForm($('leaderform'),'coordinator');leadForm($('employerform'),'employer');
  if(location.hash)route();
 })();
 window.LLApp={buildPlan,buildICS,binderHTML,runNumbers,get current(){return current},get unlocked(){return isUnlocked}};

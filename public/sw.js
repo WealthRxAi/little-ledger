@@ -1,5 +1,5 @@
 // Little Ledger offline support: network first for the app files, cached copy when offline.
-const CACHE='ll-v1';
+const CACHE='ll-v2';
 const FILES=['./','index.html','styles.css','app.js','content.js','facts.js','calc.js','codes.js','manifest.webmanifest','icons/icon-192.png','icons/hero.svg','privacy.html','terms.html'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
