@@ -220,7 +220,7 @@ $('installbtn').onclick=async()=>{if(standalone()){showSheet('Little Ledger is a
  showSheet(ios?'In Safari, tap the Share button (the square with an arrow), then "Add to Home Screen", then Add.':'Open your browser menu (⋮) and choose "Install app" or "Add to Home screen".')};
 function showSheet(t){$('installtext').textContent=t;$('installsheet').style.display=''}
 $('installclose').onclick=()=>{$('installsheet').style.display='none'};
-if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 
 // boot
 (async()=>{
