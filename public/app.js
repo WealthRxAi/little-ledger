@@ -58,7 +58,7 @@ function renderPlan(p,el){
   const first=open.slice(0,PREVIEW),rest=open.slice(PREVIEW);
   el.innerHTML=head+`<div class="card"><h3>Do these first</h3>${first.map(taskRow).join('')}</div>
   <div class="card lockcard"><h3>${rest.length} more dated tasks in your plan</h3><div class="lockrow">${rest.slice(0,4).map(t=>'<div class="task"><input type="checkbox" disabled><div><div class="tt">'+esc(t.t)+'</div></div></div>').join('')}</div>
-  <p class="muted">Unlock every task to age 18 with step-by-step guides, a calendar file with every deadline, your family's own numbers and the printable binder.</p><button class="btn coral" data-go="unlock">Unlock for $79</button></div>
+  <p class="muted">Unlock every task to age 18 with step-by-step guides, a calendar file with every deadline, your family's own numbers and the printable binder.</p><button class="btn coral" data-go="unlock">Unlock for $39</button></div>
   <div class="card" id="planmail"></div>
   <div class="row"><button class="btn alt" id="editplan">Change my answers</button></div>`;
   leadForm($('planmail'),'steps');
@@ -113,7 +113,7 @@ function guideHTML(g){const facts=(g.facts||[]).map(k=>F[k]?`<p class="fact">${e
 function canRead(id){return isUnlocked||previewIds().has(id)}
 function renderGuideList(){$('glist').innerHTML=window.LL_STAGES.map(([k,lab])=>{const gs=G.filter(g=>g.stage===k);if(!gs.length)return'';return `<h2 style="grid-column:1/-1;margin:14px 0 0">${esc(lab)}</h2>`+gs.map(g=>`<div class="card g" data-guide="${esc(g.id)}"><h3>${canRead(g.id)?'':'🔒 '}${esc(fill(g.t))}</h3><p class="muted">${esc(fill(g.why).split('. ')[0])}.</p></div>`).join('')}).join('')}
 function openGuide(id){const g=G.find(x=>x.id===id);if(!g)return;go('guides');
- $('gview').innerHTML=(canRead(id)?guideHTML(g):`<div class="card lockcard"><span class="pill">${esc(whenLabel(g))}</span><h2 style="margin-top:8px">${esc(fill(g.t))}</h2><p>${esc(fill(g.why))}</p><p class="muted">The step-by-step how-to, what to watch out for and the official sources are in the full plan.</p><button class="btn coral" data-go="unlock">Unlock for $79</button></div>`)+'<p><button class="btn alt sm" id="gclose">All guides</button></p>';
+ $('gview').innerHTML=(canRead(id)?guideHTML(g):`<div class="card lockcard"><span class="pill">${esc(whenLabel(g))}</span><h2 style="margin-top:8px">${esc(fill(g.t))}</h2><p>${esc(fill(g.why))}</p><p class="muted">The step-by-step how-to, what to watch out for and the official sources are in the full plan.</p><button class="btn coral" data-go="unlock">Unlock for $39</button></div>`)+'<p><button class="btn alt sm" id="gclose">All guides</button></p>';
  $('gclose').onclick=()=>{$('gview').innerHTML=''};window.scrollTo(0,0)}
 
 // $1,000 checker
