@@ -235,7 +235,7 @@ window.LL_FACTS = {
  "trump_invest": {
   "checked": "2026-12-14",
   "src": "https://www.ubs.com/us/en/wealth-management/insights/market-news/article.3124835.html",
-  "txt": "Until 18 the money sits in low-cost US stock index funds. At 18 the account follows traditional IRA rules: the investment limits end and it can be converted to a Roth IRA.",
+  "txt": "Until 18 the money must be invested in funds that track a US stock index. At 18 the account follows traditional IRA rules: the investment limits end and it can be converted to a Roth IRA.",
   "year": 2026
  },
  "trump_limit": {

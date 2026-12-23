@@ -51,3 +51,11 @@ test('Trump Account guide: no "low-cost" claim (IRS states no fee cap) and the 2
   assert.doesNotMatch(html, /low-cost/i);
   for (const s of ['$1,000', '$5,000', '$2,500', '$2,200 per child for 2026', '$7,500']) assert.ok(html.includes(s), s);
 });
+
+test('facts.js trump_invest matches the guide: no "low-cost" claim, index-fund rule stated', () => {
+  const src = fs.readFileSync(path.join(PUB, 'facts.js'), 'utf8');
+  const block = src.slice(src.indexOf('"trump_invest"'), src.indexOf('}', src.indexOf('"trump_invest"')));
+  assert.ok(block.length > 20, 'trump_invest fact present');
+  assert.doesNotMatch(block, /low-cost/i);
+  assert.match(block, /track a US stock index/);
+});
