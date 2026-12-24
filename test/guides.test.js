@@ -59,3 +59,26 @@ test('facts.js trump_invest matches the guide: no "low-cost" claim, index-fund r
   assert.doesNotMatch(block, /low-cost/i);
   assert.match(block, /track a US stock index/);
 });
+
+test('2026-baby tax guide: figures match facts.js, SSN rule stated, links to the Trump guide and back', () => {
+  const html = fs.readFileSync(path.join(PUB, 'guides', 'baby-born-2026-taxes.html'), 'utf8');
+  for (const s of ['$2,200', '$1,700', '$200,000', '$400,000', '50%', '$3,000', '$6,000', '$1,500', '$7,500', 'Schedule 8812', 'Form 2441', 'Form 4547', 'issued before the due date']) assert.ok(html.includes(s), s);
+  assert.match(html, /By The Little Ledger team/);
+  assert.match(html, /\$79, once/);
+  assert.doesNotMatch(html, /\bfree\b/i);
+  assert.ok(html.includes('href="claim-baby-1000-trump-account.html"'));
+  const trump = fs.readFileSync(path.join(PUB, 'guides', 'claim-baby-1000-trump-account.html'), 'utf8');
+  assert.match(trump, /<b>Next:<\/b> <a href="baby-born-2026-taxes.html">what your 2026 baby changes on your tax return<\/a>/);
+  const facts = fs.readFileSync(path.join(PUB, 'facts.js'), 'utf8');
+  assert.match(facts, /\(\$2,200 on 2026 returns\)/);
+  assert.match(facts, /\(\$1,700 for 2026\)/);
+  assert.match(facts, /up to 50% of up to \$3,000 of care costs for one child or \$6,000/);
+  assert.match(facts, /\$7,500 per household for 2027, the same as 2026/);
+});
+
+test('every local link inside guides resolves to a guide file', () => {
+  for (const f of guides) {
+    const html = fs.readFileSync(path.join(PUB, 'guides', f), 'utf8');
+    for (const [, href] of html.matchAll(/href="([a-z0-9-]+\.html)"/g)) assert.ok(guides.includes(href), `${f} -> ${href}`);
+  }
+});
