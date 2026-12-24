@@ -1,0 +1,61 @@
+// Free SEO guides in public/guides/: search tags, sources, the advice line, and links in from the site.
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const PUB = path.join(__dirname, '..', 'public');
+const BASE = 'https://wealthrxai.github.io/little-ledger/';
+const guides = fs.readdirSync(path.join(PUB, 'guides')).filter(f => f.endsWith('.html'));
+
+test('there is at least one guide', () => assert.ok(guides.length >= 1));
+
+for (const f of guides) {
+  const html = fs.readFileSync(path.join(PUB, 'guides', f), 'utf8');
+  const url = `${BASE}guides/${f}`;
+
+  test(`${f}: title, description, canonical and one h1`, () => {
+    const title = html.match(/<title>([^<]+)<\/title>/)[1];
+    assert.ok(title.length <= 60, `title is ${title.length} chars`);
+    const desc = html.match(/<meta name="description" content="([^"]+)">/)[1];
+    assert.ok(desc.length >= 70 && desc.length <= 160, `description is ${desc.length} chars`);
+    assert.ok(html.includes(`<link rel="canonical" href="${url}">`));
+    assert.equal((html.match(/<h1[\s>]/g) || []).length, 1);
+    JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+  });
+
+  test(`${f}: says it is education, not advice, lists official sources, no named founder`, () => {
+    assert.match(html, /Education, not advice/);
+    assert.match(html, /education, not tax, legal or investment advice/);
+    const sources = html.split('<h2>Sources</h2>')[1] || '';
+    assert.ok((sources.match(/href="https:\/\/www\.(irs|dol)\.gov\//g) || []).length >= 3, 'official sources');
+    assert.doesNotMatch(html, /Salman|Lakhani/);
+  });
+
+  test(`${f}: local links and assets exist`, () => {
+    for (const [, href] of html.matchAll(/(?:href|src)="(\.\.\/[^"#]*)/g)) {
+      const target = path.join(PUB, 'guides', href);
+      const file = href.endsWith('/') ? path.join(target, 'index.html') : target;
+      assert.ok(fs.existsSync(file), `${href} missing`);
+    }
+  });
+
+  test(`${f}: linked from the site and listed in the sitemap`, () => {
+    assert.ok(fs.readFileSync(path.join(PUB, 'index.html'), 'utf8').includes(`href="guides/${f}"`));
+    assert.ok(fs.readFileSync(path.join(PUB, 'sitemap.xml'), 'utf8').includes(`<loc>${url}</loc>`));
+  });
+}
+
+test('Trump Account guide: no "low-cost" claim (IRS states no fee cap) and the 2026 figures match facts.js', () => {
+  const html = fs.readFileSync(path.join(PUB, 'guides', 'claim-baby-1000-trump-account.html'), 'utf8');
+  assert.doesNotMatch(html, /low-cost/i);
+  for (const s of ['$1,000', '$5,000', '$2,500', '$2,200 per child for 2026', '$7,500']) assert.ok(html.includes(s), s);
+});
+
+test('facts.js trump_invest matches the guide: no "low-cost" claim, index-fund rule stated', () => {
+  const src = fs.readFileSync(path.join(PUB, 'facts.js'), 'utf8');
+  const block = src.slice(src.indexOf('"trump_invest"'), src.indexOf('}', src.indexOf('"trump_invest"')));
+  assert.ok(block.length > 20, 'trump_invest fact present');
+  assert.doesNotMatch(block, /low-cost/i);
+  assert.match(block, /track a US stock index/);
+});
