@@ -64,7 +64,7 @@ test('2026-baby tax guide: figures match facts.js, SSN rule stated, links to the
   const html = fs.readFileSync(path.join(PUB, 'guides', 'baby-born-2026-taxes.html'), 'utf8');
   for (const s of ['$2,200', '$1,700', '$200,000', '$400,000', '50%', '$3,000', '$6,000', '$1,500', '$7,500', 'Schedule 8812', 'Form 2441', 'Form 4547', 'issued before the due date']) assert.ok(html.includes(s), s);
   assert.match(html, /By The Little Ledger team/);
-  assert.match(html, /\$79, once/);
+  assert.match(html, /\$39, once/);
   assert.doesNotMatch(html, /\bfree\b/i);
   assert.ok(html.includes('href="claim-baby-1000-trump-account.html"'));
   const trump = fs.readFileSync(path.join(PUB, 'guides', 'claim-baby-1000-trump-account.html'), 'utf8');
@@ -80,5 +80,16 @@ test('every local link inside guides resolves to a guide file', () => {
   for (const f of guides) {
     const html = fs.readFileSync(path.join(PUB, 'guides', f), 'utf8');
     for (const [, href] of html.matchAll(/href="([a-z0-9-]+\.html)"/g)) assert.ok(guides.includes(href), `${f} -> ${href}`);
+  }
+});
+
+test('every guide quotes the same plan price as the site\'s pay button', () => {
+  const index = fs.readFileSync(path.join(PUB, 'index.html'), 'utf8');
+  const price = index.match(/id="buy"[^>]*>Pay (\$\d+) securely</)[1];
+  for (const f of fs.readdirSync(path.join(PUB, 'guides')).filter(n => n.endsWith('.html'))) {
+    const html = fs.readFileSync(path.join(PUB, 'guides', f), 'utf8');
+    const quoted = [...html.matchAll(/(?:full plan|plan) is (\$\d+)/gi)].map(m => m[1]);
+    assert.ok(quoted.length, `${f} names the plan price`);
+    for (const q of quoted) assert.equal(q, price, `${f} says ${q}, the site sells at ${price}`);
   }
 });
