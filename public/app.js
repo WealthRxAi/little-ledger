@@ -9,7 +9,7 @@ const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){retu
 const PREVIEW=3;
 
 // navigation (hash based, so the back button works)
-const PAGES=['home','plan','check','guides','numbers','unlock','groups','about'];
+const PAGES=['home','plan','check','guides','numbers','invest','unlock','groups','about'];
 function go(id,push){if(!PAGES.includes(id))id='home';document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('on',s.id===id));document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===id));const nb=document.querySelector('#nav button[data-go="'+id+'"]');try{nb&&nb.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}window.scrollTo(0,0);if(push!==false&&location.hash!=='#'+id)history.pushState(null,'','#'+id);window.llTrack&&window.llTrack('view',id)}
 function route(){const h=(location.hash||'#home').slice(1).split('?')[0];if(h==='thanks'){$('thanks').style.display='';go('unlock',false)}else go(h,false)}
 window.addEventListener('popstate',route);window.addEventListener('hashchange',route);
@@ -42,11 +42,9 @@ function buildPlan(a){
  if(a.care==='paid'&&a.work==='employer')money.push(['Tax saved with a dependent care FSA, 22% bracket',Math.round(K.FSA_MAX*(0.22+K.FICA))]);
  if(a.join==='adoption'&&F.adoption)money.push(['Adoption credit (up to)',F.adoption.v]);
  const notes=[];
- if(F.pfl&&F.pfl.list&&a.state){notes.push(F.pfl.list.includes(a.state)?a.state+' has a state paid family leave program. Apply before your leave starts.':a.state+' has no state paid family leave program right now, so leave pay depends on your employer. Federal FMLA protects your job for up to 12 weeks, unpaid.')}
  if(a.life==='work')notes.push('Work life insurance usually ends when you leave the job. A term policy of your own keeps the family covered.');
- if(window.LL_NO_INCOME_TAX.includes(a.state))notes.push(a.state+' has no state income tax on wages, so there is no state tax deduction for 529 deposits. Any state\'s 529 plan is open to you, so compare fees.');
- else if(a.state)notes.push('Many states give a state tax break for saving in your own state\'s 529 plan. Check '+a.state+'\'s plan before choosing another state\'s.');
- return {a,tasks,money,notes,created:Date.now()};
+ const state=a.state&&window.LLState?window.LLState.lines(a.state,a):[];
+ return {a,tasks,money,notes,state,created:Date.now()};
 }
 function statusOf(t){const today=new Date().toISOString().slice(0,10);if(t.done)return['done','Done'];const d=dayDiff(new Date(today),new Date(t.due));if(d<0)return['due',d<-60?'Catch up':'Overdue '+(-d)+'d'];if(d<=14)return['due','Due in '+d+'d'];return['',new Date(t.due+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})]}
 function taskRow(t){const [cls,lab]=statusOf(t);return `<div class="task ${t.done?'done':''}"><input type="checkbox" data-task="${esc(t.id)}" ${t.done?'checked':''} aria-label="Mark done"><div><div class="tt" data-guide="${esc(t.id)}">${esc(t.t)}</div><span class="pill ${cls}">${esc(lab)}</span></div></div>`}
@@ -59,6 +57,8 @@ function renderPlan(p,el){
   el.innerHTML=head+`<div class="card"><h3>Do these first</h3>${first.map(taskRow).join('')}</div>
   <div class="card lockcard"><h3>${rest.length} more dated tasks in your plan</h3><div class="lockrow">${rest.slice(0,4).map(t=>'<div class="task"><input type="checkbox" disabled><div><div class="tt">'+esc(t.t)+'</div></div></div>').join('')}</div>
   <p class="muted">Unlock every task to age 18 with step-by-step guides, a calendar file with every deadline, your family's own numbers and the printable binder.</p><button class="btn coral" data-go="unlock">Unlock for $39</button></div>
+  ${stateTeaser(p)}
+  <div class="card lockcard"><h3>Year by year to 18</h3><p class="muted" style="margin-top:0">Every birthday from 1 to 18 with what to do that year: kindergarten costs, savings pace, the last child care tax years, a teen's first account, college aid and the adult papers at 18.</p></div>
   <div class="card" id="planmail"></div>
   <div class="row"><button class="btn alt" id="editplan">Change my answers</button></div>`;
   leadForm($('planmail'),'steps');
@@ -69,6 +69,9 @@ function renderPlan(p,el){
   <div class="card"><div class="row" style="justify-content:space-between"><div><h3>Put every deadline in your calendar</h3><p class="muted" style="margin:0">One file with every open task and a reminder 3 days before each. Works with iPhone, Google and Outlook calendars.</p></div><button class="btn" id="icsbtn">Download calendar</button></div><p class="muted" id="icsmsg" style="margin-bottom:0"></p></div>
   ${soon.length?'<div class="card"><h3>Next 12 months</h3>'+timeline(p,soon)+'</div>':''}
   <div class="card"><h3>Every task, by stage</h3>${byStage.map(([lab,ts])=>'<h3 style="margin-top:16px;font-size:15px;color:var(--acc)">'+esc(lab)+'</h3>'+ts.map(taskRow).join('')).join('')}</div>
+  ${stateCard(p)}
+  <div class="card"><h3>Year by year to 18</h3><p class="muted" style="margin-top:0">Tap a year. Tasks from your plan plus a short birthday check-up.</p>${yearsView(p)}</div>
+  <div class="card"><div class="row" style="justify-content:space-between"><div><h3>Invest for your child</h3><p class="muted" style="margin:0">Which accounts to use, and what 98 years of real market history say about your monthly amount.</p></div><button class="btn" data-go="invest">Open Invest</button></div></div>
   ${p.notes.length?'<div class="card"><h3>For your situation</h3>'+p.notes.map(n=>'<p>'+esc(n)+'</p>').join('')+'</div>':''}
   <div class="card"><h3>Your family's numbers</h3><p class="muted">Work out your tax credits, child care choice, budget and insurance, then download your binder.</p><button class="btn coral" data-go="numbers">Open my numbers</button></div>
   <div class="row"><button class="btn alt" id="editplan">Change my answers</button></div>`;
@@ -77,6 +80,19 @@ function renderPlan(p,el){
  el.querySelectorAll('input[data-task]').forEach(cb=>cb.addEventListener('change',()=>{p.tasks.filter(x=>x.id===cb.dataset.task).forEach(t=>t.done=cb.checked);savePlanLocal(p);renderPlan(p,el)}));
  $('editplan').onclick=()=>{$('qcard').style.display='';$('qcard').scrollIntoView({behavior:'smooth'})};
 }
+function stateLine(l){return '<p><b>'+esc(l.h)+'.</b> '+esc(l.t)+(l.url&&l.lab?' <a href="'+esc(l.url)+'" target="_blank" rel="noopener">'+esc(l.lab)+'</a>':'')+'</p>'}
+function stateCard(p){const L=p.state||(p.a.state&&window.LLState?window.LLState.lines(p.a.state,p.a):[]);if(!L.length)return'';
+ return '<div class="card"><h3>Your state: '+esc(p.a.state)+'</h3>'+L.map(stateLine).join('')+'<p class="tiny">State rules checked '+esc((window.LL_STATE_META||{}).checked||'')+'. Amounts are for the 2026 tax year unless noted; confirm on your state\'s site before you file.</p></div>'}
+function stateTeaser(p){const L=p.state||(p.a.state&&window.LLState?window.LLState.lines(p.a.state,p.a):[]);if(!L.length)return'';
+ return '<div class="card lockcard"><h3>Your state: '+esc(p.a.state)+'</h3>'+stateLine(L[0])+'<p class="muted">'+(L.length-1)+' more '+esc(p.a.state)+' rules in the full plan: '+L.slice(1).map(l=>esc(/^Medicaid/.test(l.h)?l.h:l.h.charAt(0).toLowerCase()+l.h.slice(1))).join(', ')+'.</p><button class="btn coral" data-go="unlock">Unlock for $39</button></div>'}
+function yearsView(p){const b=new Date(p.a.bdate+'T12:00:00'),now=new Date(),Y=window.LL_YEARLY||{};
+ const ageNow=Math.max(0,Math.floor(dayDiff(b,now)/365.25));let h='';
+ for(let y=0;y<=18;y++){const from=new Date(b);from.setFullYear(b.getFullYear()+y);const to=new Date(b);to.setFullYear(b.getFullYear()+y+1);
+  const ts=p.tasks.filter(t=>{const d=new Date(t.due+'T12:00:00');return y===0?d<to:y===18?d>=from:(d>=from&&d<to)});
+  const items=(Y[y]||[]);if(!ts.length&&!items.length)continue;
+  const lab=y===0?(p.a.stage==='expecting'?'Pregnancy and year 1':'Year 1 (birth to 1st birthday)'):'Age '+y+' ('+from.getFullYear()+')';
+  h+='<details class="yr"'+(y===ageNow?' open':'')+'><summary>'+esc(lab)+(y===ageNow?' <span class="pill">This year</span>':'')+' <span class="muted">'+(ts.length?ts.length+' task'+(ts.length>1?'s':''):'')+'</span></summary>'+ts.map(taskRow).join('')+(items.length?'<div class="yrcheck"><b>Birthday check-up</b><ul>'+items.map(i=>'<li>'+esc(i)+'</li>').join('')+'</ul></div>':'')+'</details>'}
+ return h}
 function timeline(p,list){
  const now=Date.now(),ds=list.map(t=>new Date(t.due+'T12:00:00').getTime()),min=Math.min(now,...ds),max=Math.max(...ds,now+864e5),span=Math.max(max-min,864e5);
  const W=820,H=40+list.length*26;let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Task timeline"><line x1="20" y1="20" x2="${W-20}" y2="20" stroke="#e9dfd1" stroke-width="2"/>`;
@@ -177,7 +193,7 @@ $('runchoose').onclick=()=>{const st=$('tstate').value,out=$('tout');if(!T.goal|
  if(T.goal!=='any')pick.push(['529 plan','Grows tax-free for school costs. Best home for college money and grandparent gifts.']);
  if(T.goal==='any')pick.push(['Custodial account (UTMA/UGMA)','Flexible, but it becomes your child\'s money at 18 or 21 and counts more on college aid forms.']);
  if(T.goal==='any'&&T.elig==='yes')pick.push(['Why both?','The Trump Account holds the $1,000 seed. The custodial account holds money you may want them to use before retirement age.']);
- const stn=st?(window.LL_NO_INCOME_TAX.includes(st)?st+' has no state income tax on wages, so pick a 529 on fees, from any state.':'Check '+st+'\'s own 529 first; many states give a tax break for it.'):'';
+ const stn=st&&window.LLState?window.LLState.line529(st)||'':'';
  out.innerHTML='<div style="margin-top:12px">'+pick.map(p=>`<div class="card" style="margin:8px 0"><h3>${esc(p[0])}</h3><p class="muted" style="margin:0">${esc(p[1])}</p></div>`).join('')+(stn?'<p class="muted">'+esc(stn)+'</p>':'')+'<button class="btn alt" data-guide="chooser">Read the full guide</button></div>'};
 
 // binder
@@ -189,7 +205,7 @@ function binderHTML(){runNumbers();const p=current,today=new Date().toLocaleDate
  <p class="noprint"><button onclick="window.print()">Print or save as PDF</button></p>
  <div class="cover"><div class="muted">Little Ledger</div><h1>Family Money Binder</h1><p>${p?(p.a.stage==='expecting'?'Baby due ':'Baby born ')+esc(new Date(p.a.bdate+'T12:00:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}))+' · '+esc(p.a.state||''):''}</p><p class="muted">Made ${esc(today)}. Tax figures use 2026 rules. Education, not personal financial, tax or legal advice.</p></div>
  <div class="sec"><h2>Your numbers</h2><table>${row('Child Tax Credit (2026 rules)',fmt(ct.total)+' ('+fmt(ct.refund)+' as refund)')}${v('s_care')>0?row('Child care: better choice',c.best.label+', about '+fmt(c.best.save)+' a year'):''}${row('Leave gap to cover',fmt(lb.gap)+(lb.covered?' (savings cover it)':' ('+fmt(lb.short)+' short)'))}${row('Emergency fund target','3 months '+fmt(ef.t3)+' · 6 months '+fmt(ef.t6))}${row('Term life to look at (this parent)',li.gap>0?fmt(li.rounded)+' for '+li.term+' years':'Covered by current estimate')}${row('Health plan for baby (typical first year)',pc.best.name)}${row('Monthly saving for the '+fmt(sg.target)+' goal',fmt(sg.monthly))}</table><p class="muted">Re-run your numbers at littleledger.wealthrx.ai after a raise, a move or another child.</p></div>
- <div class="sec"><h2>Your dated plan</h2><table><tr><th></th><th>Due</th><th>Task</th></tr>${tasks}</table></div>
+ <div class="sec"><h2>Your dated plan</h2><table><tr><th></th><th>Due</th><th>Task</th></tr>${tasks}</table></div>${(p&&p.a&&p.a.state&&window.LLState)?'<div class="sec"><h2>Your state: '+esc(p.a.state)+'</h2>'+window.LLState.lines(p.a.state,p.a).map(l=>'<p><b>'+esc(l.h)+'.</b> '+esc(l.t)+(l.url?' '+esc(l.url):'')+'</p>').join('')+'</div>':''}
  <div class="sec pb"><h2>Call HR the week your baby is born</h2><p>"Hi, this is ________________. My baby ________________ was born on ____/____/______. I'd like to:</p><ol><li>Add my baby to my health plan, with coverage from the birth date. What documents do you need, and by what date?</li><li>Change my dependent care FSA election to $__________ (a birth is a qualifying life event).</li><li>Update my life insurance beneficiaries.</li><li>Ask whether we offer Trump Account contributions (Section 128) or adoption assistance.</li><li>Confirm my leave dates and what my leave pays."</li></ol><p>Spoke with: ________________ Date: ____/____/______ Reference #: ________________</p></div>
  <div class="sec"><h2>Health plan comparison</h2><table><tr><th></th>${pc.plans.map(x=>'<th>'+esc(x.name)+'</th>').join('')}</tr><tr><td>Premiums for the year</td>${pc.plans.map(x=>'<td>'+fmt(x.prem)+'</td>').join('')}</tr><tr><td>Typical first year</td>${pc.plans.map(x=>'<td>'+fmt(x.typical)+'</td>').join('')}</tr><tr><td>Worst case</td>${pc.plans.map(x=>'<td>'+fmt(x.worst)+'</td>').join('')}</tr><tr><td>Pediatrician in network</td>${pc.plans.map(x=>'<td>'+(x.network?'Yes':'No')+'</td>').join('')}</tr><tr><td>Deadline to add baby</td><td colspan="2">30 days from birth for most work plans, 60 for marketplace plans</td></tr></table></div>
  <div class="sec"><h2>Beneficiary tracker</h2><p class="muted">These forms decide who gets the money, even over a will. Avoid naming a minor directly; ask about naming a trust.</p><table><tr><th>Account (401k, IRA, life insurance, bank)</th><th>Primary</th><th>Contingent</th><th>Updated on</th></tr>${lines(7)}</table></div>
@@ -205,7 +221,7 @@ const norm=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 async function checkCode(c){const n=norm(c);if(n.length!==14||n.slice(0,2)!=='LL')return false;try{return window.LL_CODE_HASHES.has(await sha(n))}catch(e){return false}}
 function applyUnlock(){$('unlockBuy').style.display=isUnlocked?'none':'';$('codecard').style.display=isUnlocked?'none':'';$('unlocked').style.display=isUnlocked?'':'none';$('mycode').textContent=store.get('ll_code')||'';
  $('numLocked').style.display=isUnlocked?'none':'';$('numOpen').style.display=isUnlocked?'':'none';$('navunlock').style.display=isUnlocked?'none':'';
- if(isUnlocked)runNumbers();if(current)renderPlan(current,$('planout'));renderGuideList();markSteps()}
+ if(isUnlocked)runNumbers();if(current)renderPlan(current,$('planout'));renderGuideList();markSteps();window.LLInvest&&window.LLInvest.refresh();window.LLKit&&window.LLKit.refresh()}
 $('unlockbtn').onclick=async()=>{const c=$('code').value.trim();$('codemsg').textContent='Checking…';if(await checkCode(c)){store.set('ll_code',c.toUpperCase());isUnlocked=true;window.llTrack&&window.llTrack('unlock_ok');$('codemsg').textContent='';applyUnlock();window.scrollTo(0,0)}else $('codemsg').textContent='That code doesn\'t match. Type it as shown in your email, like LL-ABCD-EFGH-JKLM.'};
 $('code').addEventListener('keydown',e=>{if(e.key==='Enter')$('unlockbtn').click()});
 

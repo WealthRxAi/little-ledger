@@ -19,7 +19,7 @@
 <meta property="og:url" content="https://wealthrxai.github.io/little-ledger/">
 <link rel="canonical" href="https://wealthrxai.github.io/little-ledger/">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="styles.css?v=f7c0973">
+<link rel="stylesheet" href="styles.css?v=ex1226">
 </head>
 <body>
 <header><div class="bar">
@@ -30,6 +30,7 @@
 <button data-go="check">$1,000 check</button>
 <button data-go="guides">Guides</button>
 <button data-go="numbers">My numbers</button>
+<button data-go="invest">Invest</button>
 <button data-go="unlock" class="cta" id="navunlock">Unlock $39</button>
 <button data-go="groups">For groups</button>
 <button data-go="about">About</button>
@@ -78,6 +79,10 @@
 <tr><td>Every task from pregnancy to 18, with dates and how-to steps</td><td class="c n">–</td><td class="c y">✓</td></tr>
 <tr><td>All step-by-step guides with official sources</td><td class="c n">–</td><td class="c y">✓</td></tr>
 <tr><td>Calendar file with every deadline and reminders</td><td class="c n">–</td><td class="c y">✓</td></tr>
+<tr><td>What 98 years of real market history say about your monthly amount</td><td class="c y">✓</td><td class="c y">✓</td></tr>
+<tr><td><b>Your state's rules</b>, all 50 states and DC: paid leave, state child tax credit, state 529 tax break, birth certificate office</td><td class="c n">Paid leave</td><td class="c y">✓</td></tr>
+<tr><td><b>Invest for your child</b>: your account plan, the five accounts side by side, and what to do as 18 gets closer</td><td class="c n">–</td><td class="c y">✓</td></tr>
+<tr><td><b>Year by year to 18</b>: what to do at every birthday</td><td class="c n">–</td><td class="c y">✓</td></tr>
 <tr><td><b>Your family's own numbers</b>: Child Tax Credit and refund, FSA or child care credit, leave budget, emergency fund, life insurance need, which health plan for baby, savings goal</td><td class="c n">–</td><td class="c y">✓</td></tr>
 <tr><td><b>Printable Family Money Binder</b>: your plan and numbers, HR call script, beneficiary tracker, guardian worksheet, document checklist</td><td class="c n">–</td><td class="c y">✓</td></tr>
 <tr><td>30-day money-back promise</td><td class="c n">–</td><td class="c y">✓</td></tr>
@@ -94,7 +99,7 @@
 <h2>Questions</h2>
 <div class="card">
 <details><summary>What can I see before paying?</summary><p>The $1,000 check, your first three dated tasks and the money worth claiming in your first year. No sign-up needed.</p></details>
-<details><summary>What does $39 unlock?</summary><p>Every task to age 18 with dates and steps, every guide, the calendar file, your family's own numbers (Child Tax Credit and refund, FSA or child care credit, leave budget, emergency fund, life insurance need, which health plan, savings goal) and the printable Family Money Binder. One payment, no subscription.</p></details>
+<details><summary>What does $39 unlock?</summary><p>Every task to age 18 with dates and steps, a year-by-year view of every birthday, your state's rules (all 50 states and DC), the Invest planner for your child's accounts, every guide, the calendar file, your family's own numbers (Child Tax Credit and refund, FSA or child care credit, leave budget, emergency fund, life insurance need, which health plan, savings goal) and the printable Family Money Binder. One payment, no subscription.</p></details>
 <details><summary>How do I get access after paying?</summary><p>We email you a Setup code, usually within an hour (orders between 11 PM and 7 AM Eastern arrive by about 8 AM). Enter it under Unlock. It works on any device and can be forwarded as a gift.</p></details>
 <details><summary>Do you sell products, earn commissions or sell my data?</summary><p>No. We never recommend a specific fund, insurer or company. Your answers stay on your device; we don't collect them.</p></details>
 <details><summary>Can I get this for my class, group or team?</summary><p>Yes. Childbirth educators, doulas, moms' groups, churches and HR teams can lead a Little Ledger class or buy a class pack of 10 plans. See For groups.</p></details>
@@ -252,12 +257,48 @@
 </div>
 </section>
 
+<!-- INVEST -->
+<section id="invest">
+<span class="pill">Invest for your child</span>
+<h1>Where to put your child's money, and what history says it can grow to</h1>
+<p class="lede">Real yearly returns from 1928 to 2025, the five accounts parents use, and a plan for your family's monthly amount. Education, not investment advice: Little Ledger sells no investments and earns no commissions.</p>
+<div class="card calc"><h3>What 98 years of markets say</h3>
+<p class="muted" style="margin-top:0">We run your monthly amount through every stretch of real market history, from 1928 to 2025, and show the worst, the typical and the best result.</p>
+<div class="inputs">
+<div><label>Monthly amount ($)</label><input type="number" id="hv_m" value="100" min="0" step="10" inputmode="numeric"></div>
+<div><label>Starting amount ($)</label><input type="number" id="hv_s" value="1000" min="0" step="100" inputmode="numeric"></div>
+<div><label>Years until you need it</label><input type="number" id="hv_y" value="18" min="1" max="40" inputmode="numeric"></div>
+<div><label>Invested in</label><select id="hv_mix"><option value="1">US stock index fund (S&amp;P 500)</option><option value="0.6">60% stocks, 40% Treasury bonds</option><option value="0">Cash: 3-month Treasury bills</option></select></div>
+</div>
+<div id="hv_out" style="margin-top:12px"></div></div>
+<div id="invLocked">
+<div class="card lockcard"><h3>Your child's account plan</h3><p class="muted" style="margin-top:0">Tell us what you can save each month. Little Ledger splits it across the right accounts in the right order, with your state's 529 tax break worked in.</p></div>
+<div class="card lockcard"><h3>The five accounts, side by side</h3><p class="muted" style="margin-top:0">Trump Account, 529, custodial account, custodial Roth IRA and savings: tax breaks, limits, who controls the money at 18, and the effect on college aid.</p></div>
+<div class="card lockcard"><h3>As 18 gets closer</h3><p class="muted" style="margin-top:0">How much of the college money to keep in stocks each year, so a bad market year doesn't hit right when tuition is due.</p></div>
+<div class="row"><button class="btn coral" data-go="unlock">Unlock for $39</button></div>
+</div>
+<div id="invOpen" style="display:none">
+<div class="card calc"><h3>Your child's account plan</h3>
+<div class="inputs">
+<div><label>What you can save for this child each month ($)</label><input type="number" id="ip_m" value="150" min="0" step="10" inputmode="numeric"></div>
+<div><label>Gifts from family each year ($)</label><input type="number" id="ip_g" value="500" min="0" step="100" inputmode="numeric"></div>
+<div><label>What is the money mostly for?</label><select id="ip_goal"><option value="school">College or school</option><option value="any">Anything at adulthood</option><option value="both">Some of each / not sure</option></select></div>
+<div><label>US citizen with an SSN, born 2025 through 2028?</label><select id="ip_elig"><option value="yes">Yes</option><option value="no">No</option></select></div>
+<div><label>Your state</label><select id="ip_state"></select></div>
+<div><label>Tax filing</label><select id="ip_file"><option value="joint">Married, together</option><option value="single">Single or head of household</option></select></div>
+</div>
+<div id="ip_out" style="margin-top:12px"></div></div>
+<div class="card"><h3>The five accounts, side by side</h3><div class="tablewrap" id="cmp_out"></div></div>
+<div class="card calc"><h3>As 18 gets closer</h3><div id="glide_out"></div></div>
+</div>
+</section>
+
 <!-- UNLOCK -->
 <section id="unlock">
 <div id="unlockBuy">
 <span class="pill paid">One time · 30-day money-back promise</span>
 <h1>Unlock the full Little Ledger plan</h1>
-<p class="lede">Every task to age 18 with dates and steps, every guide, the calendar file, your family's own numbers and the printable Family Money Binder.</p>
+<p class="lede">Every task to age 18 with dates and steps, year by year. Your state's rules, the Invest planner for your child's accounts, every guide, the calendar file, your family's own numbers and the printable Family Money Binder.</p>
 <div class="card price">
 <div class="row" style="justify-content:space-between"><div><div class="money">$39</div><div class="muted">One payment. No subscription. 30-day money-back promise.</div></div>
 <a class="btn coral" id="buy" href="https://buy.stripe.com/6oUcN5cKRbJEdIL54j6Ri0b" target="_blank" rel="noopener">Pay $39 securely</a></div>
@@ -283,6 +324,17 @@
 <div class="card price"><div class="row" style="justify-content:space-between"><div><span class="pill paid">Class pack</span><div class="money" style="margin-top:6px">$290</div><div class="muted">10 full plans ($29 per family). Buy as many packs as you need. 30-day money-back promise.</div></div>
 <a class="btn coral" id="buypack" href="https://buy.stripe.com/5kQ7sL3ah7to203fIX6Ri0c" target="_blank" rel="noopener">Buy a class pack</a></div>
 <p class="tiny" style="margin-bottom:0">Checkout by Stripe. 10 Setup codes per pack arrive by email within about an hour. Give one to each family.</p></div>
+<h2>Partner kit</h2>
+<div class="card" id="kit">
+<p class="muted" style="margin-top:0">Already have your class code? Make your handout, QR code, class talk and messages here. Everything uses your own class link, so families who buy through it are credited to you.</p>
+<div class="inputs">
+<div><label>Your class code (from your welcome email)</label><input type="text" id="kit_code" maxlength="24" autocapitalize="characters" placeholder="e.g. BELLY24"></div>
+<div><label>Your name</label><input type="text" id="kit_name" maxlength="60" placeholder="e.g. Maria Lopez"></div>
+<div><label>Business, class or group</label><input type="text" id="kit_org" maxlength="80" placeholder="e.g. Buddha Belly Doulas"></div>
+<div><label>How families get the plan</label><select id="kit_mode"><option value="link">They buy through my link ($39)</option><option value="codes">I give each family a Setup code</option></select></div>
+</div>
+<div id="kit_out" style="margin-top:12px"><p class="muted">Enter your class code to make your kit.</p></div>
+</div>
 <h2>Become a class leader</h2>
 <div class="card" id="leaderform"></div>
 <h2>For employers</h2>
@@ -306,11 +358,17 @@
 <div id="installsheet" class="sheet" style="display:none"><div class="card"><h3>Install Little Ledger</h3><p id="installtext" class="muted"></p><button class="btn alt sm" id="installclose">Close</button></div></div>
 <footer>Little Ledger™ by WealthRx AI LLC. Education only, not personal financial, tax or legal advice. Facts last checked <span id="chk"></span>. <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></footer>
 
-<script src="facts.js?v=ev1226"></script>
-<script src="content.js?v=ev1226"></script>
-<script src="calc.js?v=ev1226"></script>
-<script src="codes.js?v=ev1226"></script>
-<script src="track.js?v=ev1226"></script>
-<script src="app.js?v=ev1226"></script>
+<script src="facts.js?v=ex1226"></script>
+<script src="content.js?v=ex1226"></script>
+<script src="calc.js?v=ex1226"></script>
+<script src="states.js?v=ex1226"></script>
+<script src="stateplan.js?v=ex1226"></script>
+<script src="history.js?v=ex1226"></script>
+<script src="codes.js?v=ex1226"></script>
+<script src="track.js?v=ex1226"></script>
+<script src="app.js?v=ex1226"></script>
+<script src="qr.js?v=ex1226"></script>
+<script src="invest.js?v=ex1226"></script>
+<script src="kit.js?v=ex1226"></script>
 </body>
 </html>

@@ -22,6 +22,20 @@ window.LL_FACTS = {
   "v": 18250,
   "year": 2027
  },
+ "aid_assets": {
+  "checked": "2026-12-26",
+  "src": "https://www.savingforcollege.com/article/how-7-different-assets-can-affect-your-financial-aid-eligibility",
+  "txt": "On the FAFSA, a 529 owned by a parent counts as a parent asset (up to 5.64% of it counts toward what the family is expected to pay), while a custodial UTMA/UGMA account counts as the student's asset (20%).",
+  "v": 20,
+  "year": 2027
+ },
+ "care13": {
+  "checked": "2026-12-26",
+  "src": "https://www.irs.gov/publications/p503",
+  "txt": "The child and dependent care credit counts care only while the child is under 13.",
+  "v": 13,
+  "year": 2026
+ },
  "cdcc": {
   "checked": "2026-12-14",
   "src": "https://www.irs.gov/credits-deductions/individuals/child-and-dependent-care-credit-information",
@@ -129,6 +143,13 @@ window.LL_FACTS = {
   "txt": "Anyone can give up to $20,000 per person in 2027 ($19,000 in 2026) without filing a gift tax return.",
   "v": 20000,
   "year": 2027
+ },
+ "hist_sp500": {
+  "checked": "2026-12-26",
+  "src": "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/histretSP.html",
+  "txt": "From 1928 through 2025 the S&P 500 grew about 10.0% a year on average with dividends, compared with about 3.4% for 3-month Treasury bills, with losing years along the way (for example -36.6% in 2008). Past returns don't promise future ones.",
+  "v": 10.0,
+  "year": 2025
  },
  "hsa_family": {
   "checked": "2026-12-14",
