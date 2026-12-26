@@ -33,7 +33,7 @@ for (const f of guides) {
   });
 
   test(`${f}: local links and assets exist`, () => {
-    for (const [, href] of html.matchAll(/(?:href|src)="(\.\.\/[^"#]*)/g)) {
+    for (const [, href] of html.matchAll(/(?:href|src)="(\.\.\/[^"#?]*)/g)) {
       const target = path.join(PUB, 'guides', href);
       const file = href.endsWith('/') ? path.join(target, 'index.html') : target;
       assert.ok(fs.existsSync(file), `${href} missing`);
@@ -92,4 +92,13 @@ test('every guide quotes the same plan price as the site\'s pay button', () => {
     assert.ok(quoted.length, `${f} names the plan price`);
     for (const q of quoted) assert.equal(q, price, `${f} says ${q}, the site sells at ${price}`);
   }
+});
+
+test('every page loads the visit counter, and it never sends personal data', () => {
+  const PUB2 = path.join(__dirname, '..', 'public');
+  const pages = ['index.html', ...fs.readdirSync(path.join(PUB2, 'guides')).filter((f) => f.endsWith('.html')).map((f) => 'guides/' + f)];
+  for (const p of pages) assert.match(fs.readFileSync(path.join(PUB2, p), 'utf8'), /src="(\.\.\/)?track\.js/, p + ' loads track.js');
+  const js = fs.readFileSync(path.join(PUB2, 'track.js'), 'utf8');
+  assert.match(js, /\/rest\/v1\/ll_events/);
+  assert.doesNotMatch(js, /email|document\.cookie|localStorage/);
 });

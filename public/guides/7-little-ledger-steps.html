@@ -92,7 +92,7 @@ if(!fd.get('consent')){m.textContent='Tick the box so we can email you.';return}
 var row={kind:'steps',email:email,consent:true,ref:'steps-page'},b=String(fd.get('bdate')||'');if(b)row.bdate=b;
 var btn=f.querySelector('button');btn.disabled=true;m.textContent='Sending…';
 fetch(URL,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(row)})
-.then(function(r){if(!r.ok)throw 0;try{localStorage.setItem('ll_lead_steps','1')}catch(e){}f.outerHTML='<p class="ok"><b>Check your inbox: Step 1 is on its way.</b></p>'})
+.then(function(r){if(!r.ok)throw 0;try{localStorage.setItem('ll_lead_steps','1')}catch(e){}window.llTrack&&window.llTrack('lead','steps-page');f.outerHTML='<p class="ok"><b>Check your inbox: Step 1 is on its way.</b></p>'})
 .catch(function(){btn.disabled=false;m.textContent='That didn\'t go through. Please try again, or email littleledger@wealthrx.ai.'})})})();
 </script>
 <div class="card ctacard">
@@ -104,5 +104,6 @@ fetch(URL,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json',P
 <p class="muted"><i>Little Ledger is education, not tax, legal or investment advice. Little Ledger sells no financial products and earns no commissions. Rules change; we re-check every figure weekly. Figures as of December 26, 2026.</i></p>
 </article></main>
 <footer>Little Ledger™ by WealthRx AI LLC. Education only, not personal financial, tax or legal advice. <a href="../privacy.html">Privacy</a> · <a href="../terms.html">Terms</a></footer>
+<script src="../track.js?v=ev1226"></script>
 </body>
 </html>

@@ -10,7 +10,7 @@ const PREVIEW=3;
 
 // navigation (hash based, so the back button works)
 const PAGES=['home','plan','check','guides','numbers','unlock','groups','about'];
-function go(id,push){if(!PAGES.includes(id))id='home';document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('on',s.id===id));document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===id));const nb=document.querySelector('#nav button[data-go="'+id+'"]');try{nb&&nb.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}window.scrollTo(0,0);if(push!==false&&location.hash!=='#'+id)history.pushState(null,'','#'+id)}
+function go(id,push){if(!PAGES.includes(id))id='home';document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('on',s.id===id));document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===id));const nb=document.querySelector('#nav button[data-go="'+id+'"]');try{nb&&nb.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}window.scrollTo(0,0);if(push!==false&&location.hash!=='#'+id)history.pushState(null,'','#'+id);window.llTrack&&window.llTrack('view',id)}
 function route(){const h=(location.hash||'#home').slice(1).split('?')[0];if(h==='thanks'){$('thanks').style.display='';go('unlock',false)}else go(h,false)}
 window.addEventListener('popstate',route);window.addEventListener('hashchange',route);
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);return}
@@ -94,7 +94,7 @@ $('makeplan').onclick=()=>{
  if(A.stage==='expecting'&&dayDiff(new Date(),new Date(A.bdate+'T12:00:00'))>300){$('qmsg').textContent='Check the due date: it is more than 10 months away.';return}
  $('qmsg').textContent='';const prev=store.get('ll_plan');current=buildPlan(Object.assign({},A));
  if(prev&&prev.a&&prev.a.bdate===A.bdate){const d=new Set(prev.done||[]);current.tasks.forEach(t=>{if(d.has(t.id))t.done=true})}
- savePlanLocal(current);$('qcard').style.display='none';renderPlan(current,$('planout'));prefillNumbers();renderGuideList();$('planout').scrollIntoView({behavior:'smooth'})};
+ savePlanLocal(current);window.llTrack&&window.llTrack('plan_made',A.stage||'');$('qcard').style.display='none';renderPlan(current,$('planout'));prefillNumbers();renderGuideList();$('planout').scrollIntoView({behavior:'smooth'})};
 
 // files
 function icsEsc(s){return String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n')}
@@ -117,7 +117,7 @@ function openGuide(id){const g=G.find(x=>x.id===id);if(!g)return;go('guides');
  $('gclose').onclick=()=>{$('gview').innerHTML=''};window.scrollTo(0,0)}
 
 // $1,000 checker
-$('runcheck').onclick=()=>{const d=$('cdate').value,el=$('cres');
+$('runcheck').onclick=()=>{const d=$('cdate').value,el=$('cres');window.llTrack&&window.llTrack('check_run');
  if(!d||!C.cit||!C.cssn){el.innerHTML='<div class="card"><p class="muted">Answer all three questions.</p></div>';return}
  const y=+d.slice(0,4),inWin=y>=2025&&y<=2028;let h='';
  if(!inWin&&y<2025){const age=new Date().getFullYear()-y;h=`<div class="card"><p class="big no">Not the $1,000. It's for babies born 2025 through 2028.</p><p>Your child can still have a Trump Account (any child under 18 with an SSN), with up to ${F.trump_limit?fmt(F.trump_limit.v):'$5,000'} a year from family.</p>${age<=10&&F.dell?'<p><b>Possible $250:</b> '+esc(F.dell.txt)+' <a href="'+esc(F.dell.src)+'" target="_blank" rel="noopener">Source</a></p>':''}</div>`}
@@ -206,7 +206,7 @@ async function checkCode(c){const n=norm(c);if(n.length!==14||n.slice(0,2)!=='LL
 function applyUnlock(){$('unlockBuy').style.display=isUnlocked?'none':'';$('codecard').style.display=isUnlocked?'none':'';$('unlocked').style.display=isUnlocked?'':'none';$('mycode').textContent=store.get('ll_code')||'';
  $('numLocked').style.display=isUnlocked?'none':'';$('numOpen').style.display=isUnlocked?'':'none';$('navunlock').style.display=isUnlocked?'none':'';
  if(isUnlocked)runNumbers();if(current)renderPlan(current,$('planout'));renderGuideList();markSteps()}
-$('unlockbtn').onclick=async()=>{const c=$('code').value.trim();$('codemsg').textContent='Checking…';if(await checkCode(c)){store.set('ll_code',c.toUpperCase());isUnlocked=true;$('codemsg').textContent='';applyUnlock();window.scrollTo(0,0)}else $('codemsg').textContent='That code doesn\'t match. Type it as shown in your email, like LL-ABCD-EFGH-JKLM.'};
+$('unlockbtn').onclick=async()=>{const c=$('code').value.trim();$('codemsg').textContent='Checking…';if(await checkCode(c)){store.set('ll_code',c.toUpperCase());isUnlocked=true;window.llTrack&&window.llTrack('unlock_ok');$('codemsg').textContent='';applyUnlock();window.scrollTo(0,0)}else $('codemsg').textContent='That code doesn\'t match. Type it as shown in your email, like LL-ABCD-EFGH-JKLM.'};
 $('code').addEventListener('keydown',e=>{if(e.key==='Enter')$('unlockbtn').click()});
 
 
@@ -238,7 +238,7 @@ function leadForm(el,kind){if(!el)return;const f=FORMS[kind],id='lf_'+kind+'_'+M
   if(!row.bdate&&kind==='steps'&&current)row.bdate=current.a.bdate;if(current&&kind==='steps')row.state=current.a.state;
   const b=form.querySelector('button');b.disabled=true;msg.textContent='Sending…';
   try{const r=await fetch(SB_URL,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(row)});
-   if(!r.ok)throw new Error(r.status);store.set('ll_lead_'+kind,{at:Date.now()});leadForm(el,kind)}
+   if(!r.ok)throw new Error(r.status);window.llTrack&&window.llTrack('lead',kind);store.set('ll_lead_'+kind,{at:Date.now()});leadForm(el,kind)}
   catch(err){b.disabled=false;msg.textContent='That didn\'t go through. Check your connection and try again.'}})}
 function markSteps(){document.querySelectorAll('.llsteps li').forEach(li=>li.classList.toggle('lock',!canRead(li.dataset.guide)))}
 
