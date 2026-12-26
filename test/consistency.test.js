@@ -92,3 +92,16 @@ test('Little Ledger is never called free', () => {
     }
   }
 });
+
+test('every site script parses and the content files load', () => {
+  const vm = require('node:vm');
+  for (const f of fs.readdirSync(PUB).filter(n => n.endsWith('.js'))) {
+    assert.doesNotThrow(() => new vm.Script(fs.readFileSync(path.join(PUB, f), 'utf8'), { filename: f }), `${f} has a syntax error`);
+  }
+  const ctx = { window: {} };
+  vm.createContext(ctx);
+  for (const f of ['facts.js', 'content.js']) vm.runInContext(fs.readFileSync(path.join(PUB, f), 'utf8'), ctx);
+  assert.equal(ctx.window.LL_STATES.length, 51, 'state list');
+  assert.ok(Array.isArray(ctx.window.LL_GUIDES) && ctx.window.LL_GUIDES.length >= 30, 'guides list');
+  assert.ok(Object.keys(ctx.window.LL_FACTS).length >= 20, 'facts');
+});
