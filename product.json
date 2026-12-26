@@ -1,0 +1,25 @@
+{
+  "_note": "Single source of truth for Little Ledger product facts. Change a value here first, then every page, email, caption, video and doc that shows it (list in the Little Ledger project doc claude/little-ledger-source-of-truth.md). test/consistency.test.js fails the publish if the site disagrees with this file.",
+  "plan_price": 39,
+  "pack_price": 290,
+  "pack_size": 10,
+  "pack_per_family": 29,
+  "refund_days": 30,
+  "retired_prices": [79, 690, 69, 59],
+  "company": "WealthRx AI LLC",
+  "address": "11185 Egeria Dr, Odessa, Florida 33556",
+  "email": "littleledger@wealthrx.ai",
+  "site_url": "https://wealthrxai.github.io/little-ledger/",
+  "future_domain": "littleledger.wealthrx.ai",
+  "stripe_plan_link": "https://buy.stripe.com/6oUcN5cKRbJEdIL54j6Ri0b",
+  "stripe_pack_link": "https://buy.stripe.com/5kQ7sL3ah7to203fIX6Ri0c",
+  "steps": [
+    "Add your baby to your health insurance",
+    "Get your baby's Social Security number",
+    "Claim the $1,000 baby account",
+    "Choose the FSA or the child care credit",
+    "Get term life insurance and update beneficiaries",
+    "Write a will and name a guardian",
+    "Start your child's savings"
+  ]
+}

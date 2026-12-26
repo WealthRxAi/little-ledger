@@ -1,7 +1,7 @@
 # Little Ledger
 
 Your baby's money plan: every money step from pregnancy to 18, in order, with dates.
-Live at https://littleledger.wealthrx.ai. Made by WealthRx AI LLC. Education, not advice.
+Live at https://wealthrxai.github.io/little-ledger/ (moves to https://littleledger.wealthrx.ai once that DNS record exists; change every URL together). Made by WealthRx AI LLC. Education, not advice.
 
 Static site + installable app (PWA) in `public/`, no build step. `.github/workflows/pages.yml` tests and publishes `public/` to GitHub Pages on every push to `main`; `vercel.json` serves the same folder on Vercel.
 
