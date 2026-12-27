@@ -28,7 +28,8 @@ for (const f of guides) {
     assert.match(html, /Education, not advice/);
     assert.match(html, /education, not tax, legal or investment advice/);
     const sources = html.split('<h2>Sources</h2>')[1] || '';
-    assert.ok((sources.match(/href="https:\/\/www\.(irs|dol)\.gov\//g) || []).length >= 3, 'official sources');
+    assert.ok((sources.match(/href="https:\/\/(www\.(irs|dol|healthcare|medicaid)\.gov|webapps\.dol\.gov)\//g) || []).length >= 3, 'official sources');
+    assert.doesNotMatch(sources, /href="http:\/\//, 'sources use https');
     assert.doesNotMatch(html, /Salman|Lakhani/);
   });
 
@@ -101,4 +102,13 @@ test('every page loads the visit counter, and it never sends personal data', () 
   const js = fs.readFileSync(path.join(PUB2, 'track.js'), 'utf8');
   assert.match(js, /\/rest\/v1\/ll_events/);
   assert.doesNotMatch(js, /email|document\.cookie|localStorage/);
+});
+
+test('newborn insurance guide: 30-day work-plan rule, 60-day Marketplace rule, linked from step 1', () => {
+  const html = fs.readFileSync(path.join(PUB, 'guides', 'add-newborn-to-health-insurance.html'), 'utf8');
+  for (const s of ['within 30 days of the birth', 'on the birth date', '<b>60 days</b>', 'at least a year', 'HIPAA special enrollment']) assert.ok(html.includes(s), s);
+  assert.match(html, /By the Little Ledger team/);
+  assert.doesNotMatch(html, /\bfree\b/i);
+  const steps = fs.readFileSync(path.join(PUB, 'guides', '7-little-ledger-steps.html'), 'utf8');
+  assert.ok(steps.includes('href="add-newborn-to-health-insurance.html"'), '7 steps links to the insurance guide');
 });
