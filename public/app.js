@@ -20,35 +20,26 @@ function setDateLabel(){$('datelabel').textContent=A.stage==='born'?(A.join==='a
 ['state','tstate'].forEach(id=>{$(id).innerHTML='<option value="">Choose…</option>'+window.LL_STATES.map(s=>'<option>'+esc(s)+'</option>').join('')});
 
 // plan engine
-function dayDiff(a,b){return Math.round((b-a)/864e5)}
+const E=window.LLEngine;const {dayDiff,ctcFor,fv,fill,matches,buildPlan,buildICS}=E;
 const STAGE=Object.fromEntries(window.LL_STAGES);
-const CTC_BY_YEAR={2025:2200,2026:2200,2027:2300};
-const ctcFor=y=>CTC_BY_YEAR[y]||CTC_BY_YEAR[2027];
-function fv(k){const f=F[k];if(!f)return'';if(typeof f.v==='number')return(k==='ins_employer'||k==='ins_market')?f.v+' days':fmt(f.v);return f.txt}
-function fill(s){return String(s==null?'':s).replace(/\{(\w+)\}/g,(m,k)=>F[k]?fv(k):m)}
-function matches(g,a){if(!g.need)return true;return Object.entries(g.need).every(([k,v])=>Array.isArray(v)?v.includes(a[k]):a[k]===v)}
-function buildPlan(a){
- const birth=new Date(a.bdate+'T12:00:00'),today=new Date();today.setHours(12,0,0,0);const age=dayDiff(birth,today);
- const tasks=G.filter(g=>{if(g.when===null||!matches(g,a))return false;
-  if(g.id==='trump'){const y=birth.getFullYear();if(y<2025||y>2028)return false}
-  if(typeof g.expires==='number'&&age>g.expires)return false;
-  if(a.stage!=='expecting'&&g.stage==='pregnancy')return age<=30;return true}).map(g=>{
-  let due;if(g.when==='tax'){due=new Date(birth.getFullYear()+1,1,1);while(due<today&&dayDiff(due,today)>300)due=new Date(due.getFullYear()+1,1,1)}else due=new Date(birth.getTime()+g.when*864e5);
-  if(g.id==='insurance'){const d=a.ins==='market'||a.work==='self'?60:30;due=new Date(birth.getTime()+d*864e5)}
-  return {id:g.id,t:fill(g.t),stage:g.stage,due:due.toISOString().slice(0,10),done:false}}).sort((x,y)=>x.due.localeCompare(y.due));
- const firstTY=Math.max(birth.getFullYear(),today.getFullYear()-1);const money=[];
- if(tasks.find(t=>t.id==='trump'))money.push(['Baby account deposit (one time)',F.trump_seed?F.trump_seed.v:1000]);
- money.push(['Child Tax Credit on your '+firstTY+' return',ctcFor(firstTY)]);
- if(a.care==='paid'&&a.work==='employer')money.push(['Tax saved with a dependent care FSA, 22% bracket',Math.round(K.FSA_MAX*(0.22+K.FICA))]);
- if(a.join==='adoption'&&F.adoption)money.push(['Adoption credit (up to)',F.adoption.v]);
- const notes=[];
- if(a.life==='work')notes.push('Work life insurance usually ends when you leave the job. A term policy of your own keeps the family covered.');
- const state=a.state&&window.LLState?window.LLState.lines(a.state,a):[];
- return {a,tasks,money,notes,state,created:Date.now()};
-}
 function statusOf(t){const today=new Date().toISOString().slice(0,10);if(t.done)return['done','Done'];const d=dayDiff(new Date(today),new Date(t.due));if(d<0)return['due',d<-60?'Catch up':'Overdue '+(-d)+'d'];if(d<=14)return['due','Due in '+d+'d'];return['',new Date(t.due+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})]}
-function taskRow(t){const [cls,lab]=statusOf(t);return `<div class="task ${t.done?'done':''}"><input type="checkbox" data-task="${esc(t.id)}" ${t.done?'checked':''} aria-label="Mark done"><div><div class="tt" data-guide="${esc(t.id)}">${esc(t.t)}</div><span class="pill ${cls}">${esc(lab)}</span></div></div>`}
+function taskRow(t){const [cls,lab]=statusOf(t);return `<div class="task ${t.done?'done':''}"><input type="checkbox" data-task="${esc(t.id)}" ${t.done?'checked':''} aria-label="Mark done"><div><div class="tt" data-guide="${esc(t.id)}">${esc(t.t)}</div><span class="pill ${cls}">${esc(lab)}</span>${isUnlocked&&!t.done?' <a class="tiny gcal" href="'+esc(gcalTask(t))+'" target="_blank" rel="noopener">+ Google Calendar</a>':''}</div></div>`}
 function previewIds(){const ids=new Set(['insurance','ssn','trump']);if(current)current.tasks.filter(t=>!t.done).slice(0,PREVIEW).forEach(t=>ids.add(t.id));return ids}
+const CAL_BASE='https://little-ledger-flax.vercel.app/api/cal';
+const SHORTKEYS={stage:'s',join:'j',bdate:'b',state:'st',ins:'i',hdhp:'h',work:'w',filing:'f',care:'c',life:'l',will:'wi',efund:'e',disability:'d'};
+function b64u(str){return btoa(unescape(encodeURIComponent(str))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+async function feedUrl(p){const code=store.get('ll_code');if(!code)return null;const k=await sha(norm(code));const o={};
+ for(const [k2,s2] of Object.entries(SHORTKEYS))if(p.a[k2])o[s2]=String(p.a[k2]);return CAL_BASE+'?p='+b64u(JSON.stringify(o))+'&k='+k}
+function gcalTask(t){const g=G.find(x=>x.id===t.id)||{},d=t.due.replace(/-/g,''),nd=new Date(new Date(t.due+'T12:00:00').getTime()+864e5).toISOString().slice(0,10).replace(/-/g,'');
+ const det=fill(g.why||'')+'\n\n'+(g.steps||[]).map((x,i)=>(i+1)+'. '+fill(x)).join('\n')+'\n\nLittle Ledger: https://wealthrxai.github.io/little-ledger/#plan';
+ return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('Little Ledger: '+t.t)+'&dates='+d+'/'+nd+'&details='+encodeURIComponent(det.slice(0,1500))}
+async function calendarButtons(p){const box=$('calbtns');if(!box)return;let u=null;try{u=await feedUrl(p)}catch(e){}
+ if(!u){box.innerHTML='<span class="muted">Calendar sync needs the full plan on this device.</span>';return}
+ const web=u.replace(/^https:/,'webcal:');
+ box.innerHTML='<a class="btn" href="'+esc(web)+'" data-cal="apple">Apple Calendar</a><a class="btn" href="https://calendar.google.com/calendar/render?cid='+encodeURIComponent(web)+'" target="_blank" rel="noopener" data-cal="google">Google Calendar</a><a class="btn alt" href="https://outlook.live.com/calendar/0/addfromweb?url='+encodeURIComponent(u)+'&name='+encodeURIComponent('Little Ledger')+'" target="_blank" rel="noopener" data-cal="outlook">Outlook</a><button class="btn alt" id="calcopy">Copy link</button>';
+ box.querySelectorAll('[data-cal]').forEach(a=>a.addEventListener('click',()=>{window.llTrack&&window.llTrack('view','cal-'+a.dataset.cal)}));
+ $('calcopy').onclick=async()=>{try{await navigator.clipboard.writeText(u);$('calcopy').textContent='Copied'}catch(e){$('icsmsg').textContent=u}};
+ $('calnote').insertAdjacentHTML('beforebegin','<p class="tiny" style="margin-top:8px">On an iPhone, Apple Calendar asks you to confirm the subscription. Google adds it under "Other calendars" and syncs to your phone within a few hours. Your answers travel in the link so the plan can be rebuilt each time; nothing is stored.</p>')}
 function renderPlan(p,el){
  const total=p.money.reduce((s,m)=>s+m[1],0),open=p.tasks.filter(t=>!t.done);
  const head=`<div class="card"><span class="pill">Your plan</span><h2 style="margin-top:8px">Money worth claiming in your first year: <span class="ok">${fmt(total)}+</span></h2><div class="muted">${p.money.map(m=>esc(m[0])+': '+fmt(m[1])).join(' · ')}</div><p class="muted" style="margin-bottom:0">${p.tasks.length} tasks from ${p.a.stage==='expecting'?'now':'today'} to age 18. Saved on this device.</p></div>`;
@@ -66,7 +57,9 @@ function renderPlan(p,el){
   const soon=open.filter(t=>dayDiff(new Date(),new Date(t.due+'T12:00:00'))<=365);
   const byStage=window.LL_STAGES.map(([k,lab])=>[lab,p.tasks.filter(t=>t.stage===k)]).filter(x=>x[1].length);
   el.innerHTML=head+`<div class="card"><h3>Do these first</h3>${open.slice(0,3).map(taskRow).join('')||'<p class="muted">All done. Nice work.</p>'}</div>
-  <div class="card"><div class="row" style="justify-content:space-between"><div><h3>Put every deadline in your calendar</h3><p class="muted" style="margin:0">One file with every open task and a reminder 3 days before each. Works with iPhone, Google and Outlook calendars.</p></div><button class="btn" id="icsbtn">Download calendar</button></div><p class="muted" id="icsmsg" style="margin-bottom:0"></p></div>
+  <div class="card" id="calcard"><h3>Sync every deadline to your calendar</h3><p class="muted" style="margin-top:0">Subscribe once. Your calendar app checks for updates about once a day, so new tasks and rule changes show up by themselves.</p>
+  <div class="row" id="calbtns"><span class="muted">Preparing your calendar link…</span></div>
+  <p class="tiny" id="calnote">Prefer a one-time copy? <a href="#" id="icsbtn">Download the calendar file</a> (adds every open task with a reminder 3 days before).</p><p class="muted" id="icsmsg" style="margin-bottom:0"></p></div>
   ${soon.length?'<div class="card"><h3>Next 12 months</h3>'+timeline(p,soon)+'</div>':''}
   <div class="card"><h3>Every task, by stage</h3>${byStage.map(([lab,ts])=>'<h3 style="margin-top:16px;font-size:15px;color:var(--acc)">'+esc(lab)+'</h3>'+ts.map(taskRow).join('')).join('')}</div>
   ${stateCard(p)}
@@ -75,7 +68,8 @@ function renderPlan(p,el){
   ${p.notes.length?'<div class="card"><h3>For your situation</h3>'+p.notes.map(n=>'<p>'+esc(n)+'</p>').join('')+'</div>':''}
   <div class="card"><h3>Your family's numbers</h3><p class="muted">Work out your tax credits, child care choice, budget and insurance, then download your binder.</p><button class="btn coral" data-go="numbers">Open my numbers</button></div>
   <div class="row"><button class="btn alt" id="editplan">Change my answers</button></div>`;
-  $('icsbtn').onclick=()=>saveFile('little-ledger-plan.ics',buildICS(p),'text/calendar',$('icsmsg'));
+  $('icsbtn').onclick=e=>{e.preventDefault();saveFile('little-ledger-plan.ics',buildICS(p),'text/calendar',$('icsmsg'))};
+  calendarButtons(p);
  }
  el.querySelectorAll('input[data-task]').forEach(cb=>cb.addEventListener('change',()=>{p.tasks.filter(x=>x.id===cb.dataset.task).forEach(t=>t.done=cb.checked);savePlanLocal(p);renderPlan(p,el)}));
  $('editplan').onclick=()=>{$('qcard').style.display='';$('qcard').scrollIntoView({behavior:'smooth'})};
@@ -113,13 +107,6 @@ $('makeplan').onclick=()=>{
  savePlanLocal(current);window.llTrack&&window.llTrack('plan_made',A.stage||'');$('qcard').style.display='none';renderPlan(current,$('planout'));prefillNumbers();renderGuideList();$('planout').scrollIntoView({behavior:'smooth'})};
 
 // files
-function icsEsc(s){return String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n')}
-function foldICS(l){const out=[];let s=l;while(s.length>73){out.push(s.slice(0,73));s=' '+s.slice(73)}out.push(s);return out.join('\r\n')}
-function buildICS(p){const stamp=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Little Ledger//Baby money plan//EN','CALSCALE:GREGORIAN','X-WR-CALNAME:Little Ledger baby money plan'];
- p.tasks.filter(t=>!t.done).forEach(t=>{const g=G.find(x=>x.id===t.id)||{},d=t.due.replace(/-/g,''),nd=new Date(new Date(t.due+'T12:00:00').getTime()+864e5).toISOString().slice(0,10).replace(/-/g,'');
-  const desc=fill(g.why||'')+'\n\nHow:\n'+(g.steps||[]).map((s,i)=>(i+1)+'. '+fill(s)).join('\n')+(g.watch?'\n\nWatch out: '+fill(g.watch):'')+'\n\nFrom your Little Ledger plan: https://wealthrxai.github.io/little-ledger/ Education, not advice.';
-  L.push('BEGIN:VEVENT','UID:'+t.id+'-'+d+'@littleledger.wealthrx.ai','DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+d,'DTEND;VALUE=DATE:'+nd,'SUMMARY:'+icsEsc('Little Ledger: '+t.t),'DESCRIPTION:'+icsEsc(desc),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(t.t),'TRIGGER:-P3D','END:VALARM','END:VEVENT')});
- L.push('END:VCALENDAR');return L.map(foldICS).join('\r\n')+'\r\n'}
 function saveFile(name,data,type,msg){try{const url=URL.createObjectURL(new Blob([data],{type:type+';charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),8000);if(msg)msg.textContent='Downloading '+name+'.'}catch(e){if(msg)msg.textContent='Your browser blocked the download. Try again in Safari or Chrome.'}}
 
 // guides (titles visible; full text in the preview for your first steps and the $1,000 guides)

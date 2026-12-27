@@ -38,5 +38,10 @@
       ]
     }
   ],
-  "outputDirectory": "public"
+  "outputDirectory": "public",
+  "functions": {
+    "api/cal.js": {
+      "includeFiles": "public/{facts,content,calc,states,stateplan,engine,codes}.js"
+    }
+  }
 }

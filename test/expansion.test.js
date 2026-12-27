@@ -39,3 +39,19 @@ test('every guide fact exists and every year 1 to 18 has a check-up', () => {
   for (const g of W.LL_GUIDES) for (const f of g.facts || []) assert.ok(W.LL_FACTS[f], g.id + ' -> ' + f);
   for (let y = 1; y <= 18; y++) assert.ok((W.LL_YEARLY[y] || []).length >= 2, 'age ' + y);
 });
+
+test('calendar feed builds the same plan as the site, only with a valid key', async () => {
+  const handler = require('../api/cal.js');
+  const C = load(['facts.js', 'content.js', 'calc.js', 'states.js', 'stateplan.js', 'engine.js', 'codes.js']);
+  const key = [...C.LL_CODE_HASHES][0];
+  const a = { s: 'born', j: 'birth', b: '2025-07-15', st: 'New York', i: 'employer', h: 'no', w: 'employer', f: 'joint', c: 'paid', l: 'work', wi: 'no', e: 'some' };
+  const p = Buffer.from(JSON.stringify(a)).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const run = (q) => new Promise((resolve) => { const res = { headers: {}, setHeader(k, v) { this.headers[k] = v; }, end(b) { resolve({ code: this.statusCode, body: b, type: this.headers['Content-Type'] }); } }; handler({ method: 'GET', query: q }, res); });
+  const ok = await run({ p, k: key });
+  assert.equal(ok.code, 200);
+  assert.match(ok.type, /text\/calendar/);
+  assert.match(ok.body, /BEGIN:VCALENDAR[\s\S]*REFRESH-INTERVAL;VALUE=DURATION:P1D[\s\S]*BEGIN:VEVENT/);
+  for (const line of ok.body.split('\r\n')) assert.ok(line.length <= 75, 'folded: ' + line);
+  assert.equal((await run({ p, k: '0'.repeat(20) })).code, 403);
+  assert.equal((await run({ p: 'bad!', k: key })).code, 400);
+});
