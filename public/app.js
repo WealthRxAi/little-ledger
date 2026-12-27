@@ -104,7 +104,7 @@ $('makeplan').onclick=()=>{
  if(A.stage==='expecting'&&dayDiff(new Date(),new Date(A.bdate+'T12:00:00'))>300){$('qmsg').textContent='Check the due date: it is more than 10 months away.';return}
  $('qmsg').textContent='';const prev=store.get('ll_plan');current=buildPlan(Object.assign({},A));
  if(prev&&prev.a&&prev.a.bdate===A.bdate){const d=new Set(prev.done||[]);current.tasks.forEach(t=>{if(d.has(t.id))t.done=true})}
- savePlanLocal(current);window.llTrack&&window.llTrack('plan_made',A.stage||'');$('qcard').style.display='none';renderPlan(current,$('planout'));prefillNumbers();renderGuideList();$('planout').scrollIntoView({behavior:'smooth'})};
+ savePlanLocal(current);window.llTrack&&window.llTrack('plan_made',A.stage||'');window.llPixel&&window.llPixel('ViewContent',{content_name:'plan_preview',content_category:'plan'});$('qcard').style.display='none';renderPlan(current,$('planout'));prefillNumbers();renderGuideList();$('planout').scrollIntoView({behavior:'smooth'})};
 
 // files
 function saveFile(name,data,type,msg){try{const url=URL.createObjectURL(new Blob([data],{type:type+';charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),8000);if(msg)msg.textContent='Downloading '+name+'.'}catch(e){if(msg)msg.textContent='Your browser blocked the download. Try again in Safari or Chrome.'}}
