@@ -268,7 +268,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventLis
  const code=store.get('ll_code');isUnlocked=!!(code&&await checkCode(code));
  applyUnlock();
  withRef($('buy'));withRef($('buypack'));leadForm($('stepsmail'),'steps');leadForm($('leaderform'),'coordinator');leadForm($('employerform'),'employer');
- if(location.hash)route();
+ if(location.hash)route();else if(/[?&]start=plan\b/.test(location.search))go('plan',false);
 })();
 window.LLApp={buildPlan,buildICS,binderHTML,runNumbers,get current(){return current},get unlocked(){return isUnlocked}};
 })();
