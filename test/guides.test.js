@@ -112,3 +112,14 @@ test('newborn insurance guide: 30-day work-plan rule, 60-day Marketplace rule, l
   const steps = fs.readFileSync(path.join(PUB, 'guides', '7-little-ledger-steps.html'), 'utf8');
   assert.ok(steps.includes('href="add-newborn-to-health-insurance.html"'), '7 steps links to the insurance guide');
 });
+
+test('Trump Account vs 529 guide: 2026 figures, no "low-cost" or "free", linked both ways with the Trump guide', () => {
+  const html = fs.readFileSync(path.join(PUB, 'guides', 'trump-account-or-529-for-newborn.html'), 'utf8');
+  for (const s of ['$1,000', 'Form 4547', '$5,000 a year', '$2,500 a year', '$20,000 a year of K-12 costs', '$10,000 of student loan payments', '$19,000 per giver per child in 2026', '$35,000', 'cannot be moved into a 529']) assert.ok(html.includes(s), s);
+  assert.match(html, /By the Little Ledger team/);
+  assert.doesNotMatch(html, /low-cost/i);
+  assert.doesNotMatch(html, /\bfree\b/i);
+  assert.ok(html.includes('href="claim-baby-1000-trump-account.html"'), 'links to the Trump guide');
+  const trump = fs.readFileSync(path.join(PUB, 'guides', 'claim-baby-1000-trump-account.html'), 'utf8');
+  assert.ok(trump.includes('href="trump-account-or-529-for-newborn.html"'), 'Trump guide links back');
+});
