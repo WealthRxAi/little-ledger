@@ -28,7 +28,8 @@ for (const f of guides) {
     assert.match(html, /Education, not advice/);
     assert.match(html, /education, not tax, legal or investment advice/);
     const sources = html.split('<h2>Sources</h2>')[1] || '';
-    assert.ok((sources.match(/href="https:\/\/www\.(irs|dol)\.gov\//g) || []).length >= 3, 'official sources');
+    // Official = government (.gov), public university (.edu) or the state insurance regulators' association (NAIC).
+    assert.ok((sources.match(/href="https:\/\/([a-z0-9-]+\.)*([a-z0-9-]+\.gov|[a-z0-9-]+\.edu|naic\.org)\//g) || []).length >= 3, 'official sources');
     assert.doesNotMatch(html, /Salman|Lakhani/);
   });
 

@@ -129,3 +129,19 @@ footer a{color:var(--mut)}
 .histbar span{flex:1;background:var(--acc);border-radius:2px 2px 0 0;min-height:2px;opacity:.85}
 .histbar span.lo{background:#e8836b}
 .kitbox{border:1px dashed var(--line);border-radius:12px;padding:12px;margin:10px 0;white-space:pre-wrap;font-size:14px;background:#fff}
+/* one question at a time (wizard.js) */
+.wiz>.q,.wiz>.row{display:none}
+.wiz>.q.wizon,.wiz>.row.wizon{display:block;animation:wizin .18s ease-out}
+.wiz>.row.wizon{display:flex}
+.wiz .q label{font-size:20px;line-height:1.3;margin-bottom:12px}
+.wiz .chips{flex-direction:column;gap:8px}
+.wiz .chip{padding:14px 16px;font-size:16px;text-align:left;border-radius:14px}
+.wiz .chip.on{border-color:var(--green,#2F5D50)}
+.wiz input[type=date],.wiz select{font-size:17px;padding:12px;width:100%;max-width:340px}
+.wiznext{margin-top:12px;display:block}
+.wizbar{margin-bottom:6px}
+.wiztop{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:14px;color:#5b6b66}
+.wizback{background:none;border:0;font:inherit;color:#2F5D50;cursor:pointer;padding:4px 0}
+.wiztrack{height:6px;background:#eee6da;border-radius:99px;overflow:hidden}
+.wizfill{height:100%;width:0;background:#E8836B;transition:width .2s}
+@keyframes wizin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}

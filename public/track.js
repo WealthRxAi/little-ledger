@@ -8,7 +8,7 @@ var URL='https://rvlipquyxkehiqhgptai.supabase.co/rest/v1/ll_events',KEY='sb_pub
 var bot=/bot|crawl|spider|slurp|preview|headless|lighthouse|facebookexternalhit|embedly/i.test(navigator.userAgent||'');
 function sid(){try{var s=sessionStorage.getItem('ll_sid');if(!s){s=Math.random().toString(36).slice(2,12);sessionStorage.setItem('ll_sid',s)}return s}catch(e){return null}}
 function cut(v,n){return v==null?null:String(v).slice(0,n)}
-function src(){try{var q=new URLSearchParams(location.search);return q.get('utm_source')||q.get('ref')||(q.get('class')?'class':null)}catch(e){return null}}
+function src(){try{var h=location.hash.indexOf('?'),q=new URLSearchParams(location.search+(h>=0?'&'+location.hash.slice(h+1):''));return q.get('utm_source')||q.get('ref')||(q.get('class')?'class':null)}catch(e){return null}}
 function refHost(){try{if(!document.referrer)return null;var h=new URL(document.referrer).host;return h===location.host?null:h}catch(e){return null}}
 function track(kind,detail){if(bot)return;
  var row={kind:kind,sid:sid(),path:cut(location.pathname.replace(/^\/little-ledger/,'')||'/',120),ref:cut(refHost(),120),src:cut(src(),60),detail:cut(detail,40),mobile:/Mobi|Android|iPhone/i.test(navigator.userAgent||'')};

@@ -14,7 +14,7 @@ function go(id,push){if(!PAGES.includes(id))id='home';document.querySelectorAll(
 function route(){const h=(location.hash||'#home').slice(1).split('?')[0];if(h==='thanks'){$('thanks').style.display='';go('unlock',false)}else go(h,false)}
 window.addEventListener('popstate',route);window.addEventListener('hashchange',route);
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);return}
- const c=e.target.closest('.chip');if(c){const box=c.parentElement,sc=box.dataset.scope,st=sc==='c'?C:sc==='t'?T:A;box.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c));st[box.dataset.q]=c.dataset.v;if(box.dataset.q==='stage'||box.dataset.q==='join')setDateLabel();return}
+ const c=e.target.closest('.chip');if(c){const box=c.parentElement,sc=box.dataset.scope,st=sc==='c'?C:sc==='t'?T:A;box.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c));st[box.dataset.q]=c.dataset.v;if(!sc&&!window.__llq&&box.closest('#qcard')){window.__llq=1;window.llTrack&&window.llTrack('q_start',box.dataset.q)}if(box.dataset.q==='stage'||box.dataset.q==='join')setDateLabel();return}
  const gd=e.target.closest('[data-guide]');if(gd){openGuide(gd.dataset.guide);return}});
 function setDateLabel(){$('datelabel').textContent=A.stage==='born'?(A.join==='adoption'?'Placement date':'Birth date'):(A.join==='adoption'?'Expected placement date':'Due date')}
 ['state','tstate'].forEach(id=>{$(id).innerHTML='<option value="">Choose…</option>'+window.LL_STATES.map(s=>'<option>'+esc(s)+'</option>').join('')});
@@ -268,7 +268,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventLis
  const code=store.get('ll_code');isUnlocked=!!(code&&await checkCode(code));
  applyUnlock();
  withRef($('buy'));withRef($('buypack'));leadForm($('stepsmail'),'steps');leadForm($('leaderform'),'coordinator');leadForm($('employerform'),'employer');
- if(location.hash)route();
+ if(location.hash)route();else if(/[?&]start=plan\b/.test(location.search))go('plan',false);
 })();
 window.LLApp={buildPlan,buildICS,binderHTML,runNumbers,get current(){return current},get unlocked(){return isUnlocked}};
 })();
