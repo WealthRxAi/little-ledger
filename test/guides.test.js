@@ -103,3 +103,23 @@ test('every page loads the visit counter, and it never sends personal data', () 
   assert.match(js, /\/rest\/v1\/ll_events/);
   assert.doesNotMatch(js, /email|document\.cookie|localStorage/);
 });
+
+test('HSA-after-baby guide: 2026 figures match facts.js, worked example adds up, deadline and form named', () => {
+  const html = fs.readFileSync(path.join(PUB, 'guides', 'hsa-after-baby.html'), 'utf8');
+  for (const s of ['$4,400', '$8,750', '$1,000', '$1,700', '$3,400', '$8,500', '$17,000', 'April 15, 2027', 'December 1, 2026', 'December 31, 2027', 'Form 8889', '10% additional tax', '6% tax']) assert.ok(html.includes(s), s);
+  // Worked example: 8 self-only months + 4 family months.
+  const self = Math.round((8 * 4400 / 12) * 100) / 100, fam = Math.round((4 * 8750 / 12) * 100) / 100;
+  assert.equal(self.toFixed(2), '2933.33'); assert.equal(fam.toFixed(2), '2916.67');
+  assert.ok(html.includes('$2,933.33') && html.includes('$2,916.67') && html.includes('$5,850.00'));
+  assert.ok(html.includes(`$${(8750 - 5850).toLocaleString('en-US')} more`));
+  assert.match(html, /By The Little Ledger team/);
+  assert.match(html, /\$39, once/);
+  assert.match(html, /10 plans for \$290/);
+  assert.doesNotMatch(html, /\bfree\b/i);
+  const facts = fs.readFileSync(path.join(PUB, 'facts.js'), 'utf8');
+  assert.match(facts, /\(2026: \$8,750 and \$4,400\)/);
+  // The CTA promises the HSA and FSA windows: the plan really has both tasks.
+  const content = fs.readFileSync(path.join(PUB, 'content.js'), 'utf8');
+  assert.match(content, /\{id:'hsa',/);
+  assert.match(content, /\{id:'dcfsa',/);
+});
