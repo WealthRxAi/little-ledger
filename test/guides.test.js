@@ -123,3 +123,27 @@ test('HSA-after-baby guide: 2026 figures match facts.js, worked example adds up,
   assert.match(content, /\{id:'hsa',/);
   assert.match(content, /\{id:'dcfsa',/);
 });
+
+test('2026-baby tax guide filing-season refresh: rate table, filing status, EITC, FAQ schema, last checked', () => {
+  const html = fs.readFileSync(path.join(PUB, 'guides', 'baby-born-2026-taxes.html'), 'utf8');
+  // Same URL, title and $39 CTA as before the refresh.
+  assert.match(html, /<title>Had a baby in 2026\? Child Tax Credit and your 2026 return<\/title>/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/wealthrxai\.github\.io\/little-ledger\/guides\/baby-born-2026-taxes\.html">/);
+  // Rate schedule per 26 U.S.C. 21(a)(2): 50% to $15,000, 35% over $43,000 to $75,000/$150,000, 20% over $103,000/$206,000.
+  for (const s of ['$15,000 or less', '$43,001 to $75,000', '$43,001 to $150,000', 'Over $103,000', 'Over $206,000', '49% down to 36%', '34% down to 21%', 'not refundable', '$1,050']) assert.ok(html.includes(s), s);
+  assert.match(html, /<h2>5\. Your filing status may change<\/h2>/);
+  assert.match(html, /the child care credit generally needs a joint return if you are married\./);
+  assert.match(html, /<h2>6\. The Earned Income Tax Credit may now apply<\/h2>/);
+  assert.match(html, /<h2>7\. Fix your paycheck now, not in April<\/h2>/);
+  assert.match(html, /Last checked December 31, 2026/);
+  assert.match(html, /"dateModified":"2026-12-31"/);
+  const ld = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].map((m) => JSON.parse(m[1]));
+  const faq = ld.find((x) => x['@type'] === 'FAQPage');
+  assert.ok(faq, 'FAQPage JSON-LD present');
+  assert.equal(faq.mainEntity.length, 5);
+  // Every schema question is also visible on the page (Google requires it).
+  for (const q of faq.mainEntity) assert.ok(html.includes(`<h3>${q.name}</h3>`), q.name);
+  assert.ok(faq.mainEntity.some((q) => /\$2,300, with \$1,800 refundable\) apply to returns filed in 2028/.test(q.acceptedAnswer.text)));
+  const sitemap = fs.readFileSync(path.join(PUB, 'sitemap.xml'), 'utf8');
+  assert.match(sitemap, /baby-born-2026-taxes\.html<\/loc><lastmod>2026-12-31<\/lastmod>/);
+});
