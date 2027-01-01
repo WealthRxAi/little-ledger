@@ -123,3 +123,43 @@ test('HSA-after-baby guide: 2026 figures match facts.js, worked example adds up,
   assert.match(content, /\{id:'hsa',/);
   assert.match(content, /\{id:'dcfsa',/);
 });
+
+test('Dependent care FSA vs credit guide filing-season refresh: Form 2441 Part III, reduced limit, rate table, FAQ schema, last checked', () => {
+  const html = fs.readFileSync(path.join(PUB, 'guides', 'dependent-care-fsa-vs-child-care-credit.html'), 'utf8');
+  // Same URL, title, step badge and $39 CTA as before the refresh.
+  assert.match(html, /<title>Dependent Care FSA vs Child Care Credit \(2026\)<\/title>/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/wealthrxai\.github\.io\/little-ledger\/guides\/dependent-care-fsa-vs-child-care-credit\.html">/);
+  assert.match(html, /Step 4 of 7/);
+  assert.match(html, /\$39 once/);
+  assert.doesNotMatch(html, /\bfree\b/i);
+  // 2026 figures per IRS Form 2441 instructions (2026), Pub 503 (2026), Pub 15-B (2026).
+  for (const s of ['$7,500 per household', '$3,750 if married filing separately', 'up from $5,000', '$1,500', '$3,000', '$6,000', 'not refundable']) assert.ok(html.includes(s), s);
+  for (const s of ['$15,000 or less', '$43,001 to $75,000', '$43,001 to $150,000', 'Over $103,000', 'Over $206,000', '49% down to 36%', '34% down to 21%']) assert.ok(html.includes(s), s);
+  // How the two meet on the 2026 return: W-2 box 10, Form 2441 Part III, the reduced dollar limit.
+  assert.match(html, /box 10 of your Form W-2/);
+  assert.match(html, /Part III of Form 2441/);
+  assert.match(html, /\$3,000 − \$1,000 leaves <b>\$2,000<\/b>/);
+  assert.match(html, /\$6,000 − \$7,500 leaves <b>nothing<\/b>/);
+  // Worked examples add up: 35% of $3,000 = $1,050; ($6,000 - $2,000) x 35% = $1,400; $7,500 x 22% = $1,650; 35% of $6,000 = $2,100.
+  assert.equal(Math.round(3000 * 0.35), 1050);
+  assert.equal(Math.round((6000 - 2000) * 0.35), 1400);
+  assert.equal(Math.round(7500 * 0.22), 1650);
+  assert.equal(Math.round(6000 * 0.35), 2100);
+  for (const s of ['$1,050', '<b>$1,400</b>', '<b>$1,650</b>', '<b>$2,100</b>']) assert.ok(html.includes(s), s);
+  // Unverified claims from the first version are gone: 2027 limit from a news site, the 7.65% figure.
+  assert.doesNotMatch(html, /kiplinger/i);
+  assert.doesNotMatch(html, /7\.65%|29\.65%/);
+  assert.match(html, /Form W-10/);
+  assert.match(html, /Last checked January 1, 2027/);
+  assert.match(html, /"dateModified": "2027-01-01"/);
+  const ld = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].map((m) => JSON.parse(m[1]));
+  const faq = ld.find((x) => x['@type'] === 'FAQPage');
+  assert.ok(faq, 'FAQPage JSON-LD present');
+  assert.equal(faq.mainEntity.length, 5);
+  // Every schema question is visible on the page (Google requires it).
+  for (const q of faq.mainEntity) assert.ok(html.includes(`<h3>${q.name}</h3>`), q.name);
+  const sources = html.split('<h2>Sources</h2>')[1];
+  assert.equal((sources.match(/href="https:\/\/www\.irs\.gov\//g) || []).length, 5);
+  const sitemap = fs.readFileSync(path.join(PUB, 'sitemap.xml'), 'utf8');
+  assert.match(sitemap, /dependent-care-fsa-vs-child-care-credit\.html<\/loc><lastmod>2027-01-01<\/lastmod>/);
+});
